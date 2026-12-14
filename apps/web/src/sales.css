@@ -1,0 +1,476 @@
+.sales-workspace {
+  display: grid;
+  gap: 20px;
+}
+
+.sales-checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.9fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.sales-catalog,
+.sales-cart,
+.sales-history,
+.sales-invoice-panel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--apex-border);
+  border-block-start: 4px solid var(--apex-area-sales);
+  background: var(--apex-surface);
+  box-shadow: var(--apex-shadow-sm);
+}
+
+.sales-cart {
+  border-block-start-color: var(--apex-amber);
+}
+
+.sales-section-heading,
+.sales-invoice-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-block-end: 16px;
+}
+
+.sales-section-heading h2,
+.sales-invoice-actions h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.sales-section-heading p {
+  margin: 6px 0 0;
+  color: var(--apex-text-muted);
+  font-size: 13px;
+}
+
+.sales-product-list,
+.sales-cart-lines {
+  display: grid;
+  max-height: 560px;
+  gap: 8px;
+  margin-block-start: 14px;
+  overflow: auto;
+}
+
+.sales-product,
+.sales-cart-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-block-end: 1px solid var(--apex-border);
+}
+
+.sales-product-copy,
+.sales-product-action,
+.sales-line-controls {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.sales-product-copy strong,
+.sales-product-action strong,
+.sales-line-controls > strong {
+  color: var(--apex-text);
+}
+
+.sales-product-copy span {
+  color: var(--apex-text-muted);
+  font-size: 12px;
+}
+
+.sales-product-action {
+  justify-items: end;
+  flex: 0 0 auto;
+}
+
+.sales-line-controls {
+  grid-template-columns: 90px auto auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.sales-line-controls .ui-label {
+  font-size: 12px;
+}
+
+.sales-line-controls .ui-input {
+  min-height: 38px;
+  padding-inline: 8px;
+}
+
+.sales-line-controls > strong {
+  align-self: center;
+  white-space: nowrap;
+}
+
+.sales-status {
+  display: grid;
+  min-height: 100px;
+  place-items: center;
+  color: var(--apex-text-muted);
+  text-align: center;
+}
+
+.sales-inline-error {
+  margin: 8px 0;
+  color: var(--apex-danger);
+  font-size: 13px;
+}
+
+.sales-discount-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.6fr) 1fr;
+  align-items: end;
+  gap: 14px;
+  margin-block: 14px;
+}
+
+.sales-field-hint {
+  padding-block-end: 12px;
+  color: var(--apex-text-muted);
+  font-size: 12px;
+}
+
+.sales-totals {
+  display: grid;
+  gap: 9px;
+  padding-block: 14px;
+  border-block: 1px solid var(--apex-border);
+}
+
+.sales-totals > div,
+.sales-invoice-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--apex-text-muted);
+  font-size: 14px;
+}
+
+.sales-totals strong,
+.sales-invoice-summary strong {
+  color: var(--apex-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sales-totals .sales-total-due {
+  margin-block-start: 3px;
+  padding-block-start: 10px;
+  border-block-start: 1px dashed var(--apex-border);
+  color: var(--apex-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.sales-totals .sales-total-due strong {
+  color: var(--apex-brand-strong);
+  font-size: 20px;
+}
+
+.sales-payment {
+  display: grid;
+  gap: 12px;
+  margin-block: 14px;
+}
+
+.sales-customer-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.8fr);
+  align-items: end;
+  gap: 12px;
+  margin-block: 4px 14px;
+  padding: 14px;
+  border-inline-start: 3px solid var(--apex-turquoise);
+  background: color-mix(in srgb, var(--apex-turquoise) 6%, var(--apex-surface));
+}
+
+.sales-customer-picker .sales-field-hint {
+  grid-column: 1 / -1;
+}
+
+.sales-split-payment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 14px;
+}
+
+.sales-card-remainder {
+  display: grid;
+  min-height: 72px;
+  align-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--apex-turquoise);
+  background: var(--apex-surface-muted);
+}
+
+.sales-card-remainder span {
+  color: var(--apex-text-muted);
+  font-size: 12px;
+}
+
+.sales-card-remainder strong {
+  color: var(--apex-text);
+}
+
+.sales-checkout-button {
+  width: 100%;
+}
+
+.sales-history-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.sales-history-filters {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.5fr) repeat(3, minmax(140px, 0.7fr));
+  align-items: end;
+  gap: 12px;
+  margin-block-end: 16px;
+}
+
+.sales-invoice-link {
+  padding-inline: 0;
+  color: var(--apex-brand-strong);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sales-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-block-start: 16px;
+  color: var(--apex-text-muted);
+  font-size: 13px;
+}
+
+.sales-invoice-panel {
+  border-block-start-color: var(--apex-turquoise);
+}
+
+.sales-invoice-print {
+  display: grid;
+  gap: 22px;
+  padding: 26px;
+  border: 1px solid var(--apex-border);
+  background: var(--apex-surface);
+}
+
+.sales-invoice-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block-end: 18px;
+  border-block-end: 2px solid var(--apex-brand);
+}
+
+.sales-invoice-header > div:last-child {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.sales-invoice-header h3 {
+  margin: 0;
+  color: var(--apex-text-muted);
+  font-size: 14px;
+}
+
+.sales-invoice-header > div:last-child strong {
+  color: var(--apex-brand-strong);
+  font-size: 20px;
+  letter-spacing: 0.03em;
+}
+
+.sales-invoice-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--apex-brand-strong);
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.sales-invoice-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sales-invoice-meta > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.sales-invoice-meta span {
+  color: var(--apex-text-muted);
+  font-size: 12px;
+}
+
+.sales-invoice-meta strong {
+  color: var(--apex-text);
+}
+
+.sales-invoice-table-wrap {
+  overflow-x: auto;
+}
+
+.sales-invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.sales-invoice-table th,
+.sales-invoice-table td {
+  padding: 12px 10px;
+  border-block-end: 1px solid var(--apex-border);
+  text-align: start;
+}
+
+.sales-invoice-table th {
+  background: var(--apex-surface-muted);
+  color: var(--apex-text-muted);
+  font-size: 12px;
+}
+
+.sales-invoice-table td {
+  color: var(--apex-text);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+.sales-invoice-table td:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.sales-invoice-table small {
+  color: var(--apex-text-muted);
+  font-size: 11px;
+}
+
+.sales-invoice-summary {
+  display: grid;
+  width: min(100%, 380px);
+  justify-self: end;
+  gap: 9px;
+}
+
+.sales-invoice-summary .sales-invoice-grand-total {
+  padding-block-start: 10px;
+  border-block-start: 2px solid var(--apex-brand);
+  color: var(--apex-text);
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.sales-invoice-summary .sales-invoice-grand-total strong {
+  color: var(--apex-brand-strong);
+  font-size: 20px;
+}
+
+.sales-invoice-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding-block-start: 14px;
+  border-block-start: 1px dashed var(--apex-border);
+  color: var(--apex-text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 1000px) {
+  .sales-checkout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sales-history-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .sales-catalog,
+  .sales-cart,
+  .sales-history,
+  .sales-invoice-panel {
+    padding: 16px 13px;
+  }
+
+  .sales-cart-line {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .sales-line-controls {
+    width: 100%;
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+  }
+
+  .sales-discount-row,
+  .sales-split-payment,
+  .sales-customer-picker,
+  .sales-history-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sales-invoice-print {
+    padding: 16px 10px;
+  }
+
+  .sales-invoice-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sales-invoice-table th,
+  .sales-invoice-table td {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+    size: A4;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .sales-invoice-print,
+  .sales-invoice-print * {
+    visibility: visible !important;
+  }
+
+  .sales-invoice-print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    color: #17252a;
+  }
+
+  .sales-invoice-actions {
+    display: none !important;
+  }
+}

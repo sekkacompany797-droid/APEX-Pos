@@ -1,0 +1,29 @@
+{
+  "name": "@apex-pos/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "expo start",
+    "android": "expo start --android",
+    "build": "expo export --platform android",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@apex-pos/shared": "*",
+    "@expo-google-fonts/ibm-plex-sans-arabic": "^0.4.2",
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~58.1.3",
+    "expo-font": "~58.0.12",
+    "expo-print": "^58.0.9",
+    "expo-router": "~58.1.0",
+    "react": "19.3.0",
+    "react-i18next": "^18.0.3",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3"
+  }
+}

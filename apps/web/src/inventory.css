@@ -1,0 +1,331 @@
+.inventory-app {
+  display: grid;
+  width: min(100% - 48px, 1440px);
+  min-height: 100vh;
+  grid-template-rows: auto auto auto auto 1fr;
+  gap: 24px;
+  margin-inline: auto;
+  padding-block: 28px 48px;
+}
+
+.inventory-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.inventory-session-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.inventory-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 32px;
+  border-inline-start: 5px solid var(--apex-turquoise);
+  border-radius: 10px 24px 10px 10px;
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--apex-amber) 14%, transparent), transparent 34rem),
+    var(--apex-surface);
+  box-shadow: var(--apex-shadow-sm);
+}
+
+[dir="rtl"] .inventory-heading {
+  border-radius: 24px 10px 10px 10px;
+}
+
+.inventory-heading h1 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -0.035em;
+}
+
+.inventory-heading > div > p:last-child {
+  margin: 8px 0 0;
+  color: var(--apex-text-muted);
+  line-height: 1.6;
+}
+
+.inventory-heading .hero-kicker {
+  margin-block: 0 8px;
+}
+
+.inventory-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-block-end: 1px solid var(--apex-border);
+}
+
+.inventory-tab {
+  position: relative;
+  min-height: 46px;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: 9px 9px 0 0;
+  background: transparent;
+  color: var(--apex-text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.inventory-tab:hover {
+  background: var(--apex-brand-subtle);
+  color: var(--apex-brand-strong);
+}
+
+.inventory-tab.is-active {
+  background: var(--apex-brand);
+  color: var(--apex-on-brand);
+}
+
+.inventory-toolbar {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) repeat(2, minmax(170px, 0.5fr)) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.inventory-toolbar .ui-field {
+  min-width: 0;
+}
+
+.inventory-checkbox {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  color: var(--apex-text);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.inventory-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--apex-turquoise);
+}
+
+.inventory-app > .ui-toast {
+  margin-block-end: 0;
+}
+
+.inventory-error {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--apex-danger) 36%, var(--apex-border));
+  border-inline-start: 4px solid var(--apex-danger);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--apex-danger) 7%, var(--apex-surface));
+  color: var(--apex-danger);
+}
+
+.inventory-loading {
+  display: grid;
+  min-height: 240px;
+  place-items: center;
+  color: var(--apex-text-muted);
+}
+
+.inventory-product-name {
+  display: grid;
+  gap: 3px;
+}
+
+.inventory-product-name strong {
+  color: var(--apex-text);
+  font-weight: 650;
+}
+
+.inventory-product-name span {
+  color: var(--apex-text-muted);
+  font-size: 12px;
+}
+
+.inventory-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.inventory-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-block: 18px;
+  color: var(--apex-text-muted);
+  font-size: 13px;
+}
+
+.inventory-movements {
+  margin-block-start: 12px;
+  padding: 22px 24px;
+  border-block-start: 3px solid var(--apex-area-inventory);
+  background: var(--apex-surface);
+  box-shadow: var(--apex-shadow-sm);
+}
+
+.inventory-movements h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.inventory-movement-list {
+  display: grid;
+}
+
+.inventory-movement-list article {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(90px, 0.7fr) 100px minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  border-block-start: 1px solid var(--apex-border);
+  color: var(--apex-text-muted);
+  font-size: 13px;
+}
+
+.inventory-movement-list article strong {
+  color: var(--apex-text);
+}
+
+.inventory-dialog {
+  width: min(760px, calc(100vw - 32px));
+}
+
+.inventory-dialog--compact {
+  width: min(620px, calc(100vw - 32px));
+}
+
+.inventory-form {
+  display: grid;
+  gap: 22px;
+}
+
+.inventory-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.inventory-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-block-start: 4px;
+  border-block-start: 1px solid var(--apex-border);
+}
+
+@media (max-width: 850px) {
+  .inventory-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inventory-toolbar .ui-field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .inventory-row-actions {
+    flex-wrap: wrap;
+  }
+
+  .inventory-row-actions .ui-button {
+    min-height: 36px;
+  }
+
+  .inventory-movement-list article {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .inventory-app {
+    width: calc(100% - 32px);
+    gap: 18px;
+    padding-block: 16px 32px;
+  }
+
+  .inventory-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px 18px;
+  }
+
+  .inventory-heading > .ui-button {
+    width: 100%;
+  }
+
+  .inventory-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .inventory-tab {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+
+  .inventory-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .inventory-toolbar .ui-field:first-child {
+    grid-column: auto;
+  }
+
+  .inventory-toolbar .ui-field,
+  .inventory-toolbar .ui-input {
+    min-height: 46px;
+  }
+
+  .inventory-checkbox {
+    min-height: 40px;
+  }
+
+  .inventory-row-actions {
+    min-width: 230px;
+  }
+
+  .inventory-pagination {
+    gap: 8px;
+  }
+
+  .inventory-pagination span {
+    text-align: center;
+  }
+
+  .inventory-movements {
+    padding: 18px 14px;
+  }
+
+  .inventory-form-grid {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .inventory-form-actions {
+    position: sticky;
+    inset-block-end: -20px;
+    padding-block: 12px;
+    background: var(--apex-surface);
+  }
+}

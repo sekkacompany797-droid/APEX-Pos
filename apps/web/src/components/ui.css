@@ -1,0 +1,461 @@
+.ui-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--apex-space-2);
+  padding: 0 var(--apex-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--apex-radius-md);
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 140ms ease;
+}
+
+.ui-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ui-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.ui-button--primary {
+  background: var(--apex-brand);
+  color: var(--apex-on-brand);
+}
+
+.ui-button--primary:hover:not(:disabled) {
+  background: var(--apex-brand-strong);
+}
+
+.ui-button--secondary {
+  border-color: var(--apex-border);
+  background: var(--apex-surface);
+  color: var(--apex-text);
+}
+
+.ui-button--secondary:hover:not(:disabled) {
+  background: var(--apex-surface-muted);
+}
+
+.ui-button--quiet {
+  background: transparent;
+  color: var(--apex-text);
+}
+
+.ui-button--quiet:hover:not(:disabled) {
+  background: var(--apex-surface-muted);
+}
+
+.ui-button--danger {
+  background: var(--apex-danger);
+  color: var(--apex-on-danger);
+}
+
+.ui-button--sm {
+  min-height: 36px;
+  padding-inline: var(--apex-space-3);
+  font-size: 13px;
+}
+
+.ui-button--lg {
+  min-height: 52px;
+  padding-inline: var(--apex-space-6);
+  font-size: 16px;
+}
+
+.ui-field {
+  display: grid;
+  gap: var(--apex-space-2);
+  width: 100%;
+}
+
+.ui-label {
+  color: var(--apex-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ui-required {
+  color: var(--apex-danger);
+}
+
+.ui-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--apex-space-3);
+  border: 1px solid var(--apex-border);
+  border-radius: var(--apex-radius-md);
+  background: var(--apex-surface);
+  color: var(--apex-text);
+  text-align: start;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.ui-input:hover {
+  border-color: var(--apex-text-muted);
+}
+
+.ui-input:focus {
+  border-color: var(--apex-focus);
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--apex-focus) 20%, transparent);
+}
+
+.ui-input::placeholder {
+  color: var(--apex-text-muted);
+}
+
+.ui-input--error {
+  border-color: var(--apex-danger);
+}
+
+.ui-field-hint,
+.ui-field-error {
+  color: var(--apex-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ui-field-error {
+  color: var(--apex-danger);
+}
+
+.ui-select {
+  appearance: none;
+  padding-inline-end: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23687471' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+}
+
+[dir="rtl"] .ui-select {
+  background-position: left 14px center;
+}
+
+.ui-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(84vh, 760px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--apex-border);
+  border-radius: var(--apex-radius-lg);
+  background: var(--apex-surface);
+  color: var(--apex-text);
+  box-shadow: var(--apex-shadow-md);
+}
+
+.ui-dialog::backdrop {
+  background: var(--apex-overlay);
+  backdrop-filter: blur(2px);
+}
+
+.ui-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--apex-space-4);
+  padding: var(--apex-space-4) var(--apex-space-5);
+  border-block-end: 1px solid var(--apex-border);
+}
+
+.ui-dialog-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.ui-dialog-content {
+  padding: var(--apex-space-5);
+}
+
+.ui-dropdown {
+  position: relative;
+  width: fit-content;
+}
+
+.ui-dropdown-trigger {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 var(--apex-space-4);
+  border: 1px solid var(--apex-border);
+  border-radius: var(--apex-radius-md);
+  background: var(--apex-surface);
+  color: var(--apex-text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ui-dropdown-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.ui-dropdown-trigger::after {
+  width: 7px;
+  height: 7px;
+  margin-inline-start: var(--apex-space-3);
+  transform: rotate(45deg);
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  content: "";
+}
+
+.ui-dropdown-menu {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  min-width: 100%;
+  padding: var(--apex-space-1);
+  border: 1px solid var(--apex-border);
+  border-radius: var(--apex-radius-md);
+  background: var(--apex-surface);
+  box-shadow: var(--apex-shadow-md);
+}
+
+.ui-card {
+  padding: var(--apex-space-5);
+  border: 1px solid var(--apex-border);
+  border-radius: var(--apex-radius-lg);
+  background: var(--apex-surface);
+  box-shadow: var(--apex-shadow-sm);
+}
+
+.ui-badge {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--apex-radius-pill);
+  background: var(--apex-surface-muted);
+  color: var(--apex-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ui-badge--positive {
+  background: color-mix(in srgb, var(--apex-positive) 14%, var(--apex-surface));
+  color: var(--apex-positive);
+}
+
+.ui-badge--warning {
+  background: color-mix(in srgb, var(--apex-warning) 14%, var(--apex-surface));
+  color: var(--apex-warning);
+}
+
+.ui-badge--danger {
+  background: color-mix(in srgb, var(--apex-danger) 12%, var(--apex-surface));
+  color: var(--apex-danger);
+}
+
+.ui-badge--brand {
+  background: var(--apex-brand-subtle);
+  color: var(--apex-brand-strong);
+}
+
+.ui-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--apex-border);
+  border-radius: var(--apex-radius-md);
+  background: var(--apex-surface);
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.ui-table th,
+.ui-table td {
+  padding: 13px var(--apex-space-4);
+  border-block-end: 1px solid var(--apex-border);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.ui-table th {
+  background: var(--apex-surface-muted);
+  color: var(--apex-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ui-table tr:last-child td {
+  border-block-end: 0;
+}
+
+.ui-table tbody tr:hover {
+  background: color-mix(in srgb, var(--apex-brand-subtle) 44%, var(--apex-surface));
+}
+
+.ui-tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+.ui-tooltip-trigger {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-tooltip-content {
+  position: absolute;
+  z-index: 30;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-start: 50%;
+  width: max-content;
+  max-width: 240px;
+  padding: 7px 10px;
+  transform: translateX(-50%);
+  border-radius: var(--apex-radius-sm);
+  background: var(--apex-text);
+  color: var(--apex-surface);
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.ui-tooltip:hover .ui-tooltip-content,
+.ui-tooltip:focus-within .ui-tooltip-content {
+  opacity: 1;
+}
+
+.ui-toast {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--apex-space-4);
+  padding: var(--apex-space-2) var(--apex-space-3);
+  border: 1px solid var(--apex-border);
+  border-inline-start: 4px solid var(--apex-focus);
+  border-radius: var(--apex-radius-md);
+  background: var(--apex-surface);
+  color: var(--apex-text);
+  box-shadow: var(--apex-shadow-md);
+}
+
+.ui-toast--success {
+  border-inline-start-color: var(--apex-positive);
+}
+
+.ui-toast--error {
+  border-inline-start-color: var(--apex-danger);
+}
+
+.ui-empty-state {
+  display: grid;
+  min-height: 220px;
+  align-content: center;
+  justify-items: center;
+  padding: var(--apex-space-8);
+  text-align: center;
+}
+
+.ui-empty-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--apex-brand-subtle);
+  color: var(--apex-brand);
+  font-size: 22px;
+}
+
+.ui-empty-state h2 {
+  margin: var(--apex-space-4) 0 0;
+  font-size: 18px;
+}
+
+.ui-empty-state p {
+  max-width: 360px;
+  margin: var(--apex-space-2) 0 0;
+  color: var(--apex-text-muted);
+  line-height: 1.6;
+}
+
+.ui-navigation {
+  display: flex;
+  align-items: center;
+  gap: var(--apex-space-1);
+}
+
+.ui-navigation-item {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: var(--apex-space-4);
+  border-radius: var(--apex-radius-md);
+  color: var(--apex-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ui-navigation-item:hover,
+.ui-navigation-item.is-active {
+  background: var(--apex-brand-subtle);
+  color: var(--apex-brand-strong);
+}
+
+.ui-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-loading--sm .ui-spinner {
+  width: 16px;
+  height: 16px;
+}
+
+.ui-loading--lg .ui-spinner {
+  width: 32px;
+  height: 32px;
+  border-width: 3px;
+}
+
+.ui-spinner {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-block-start-color: currentColor;
+  border-radius: 50%;
+  animation: ui-spin 750ms linear infinite;
+}
+
+.ui-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

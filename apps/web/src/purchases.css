@@ -1,0 +1,152 @@
+.purchases-workspace {
+  display: grid;
+  gap: 20px;
+}
+
+.purchases-toolbar {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.purchases-form-card,
+.purchases-detail {
+  display: grid;
+  gap: 18px;
+}
+
+.purchases-form-card h2,
+.purchases-form-card h3,
+.purchases-detail h2,
+.purchases-detail h3,
+.purchases-history h2 {
+  margin: 0;
+}
+
+.purchases-form {
+  display: grid;
+  gap: 16px;
+}
+
+.purchases-product-results,
+.purchases-cart,
+.purchases-invoice-lines,
+.purchases-history {
+  display: grid;
+  gap: 10px;
+}
+
+.purchases-product-results article,
+.purchases-cart article,
+.purchases-invoice-lines article,
+.purchase-history-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) repeat(3, minmax(100px, auto));
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--apex-border);
+  border-radius: 12px;
+  background: var(--apex-surface);
+  color: var(--apex-text);
+  text-align: start;
+}
+
+.purchases-product-results article > span,
+.purchase-history-row > span:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.purchases-product-results small,
+.purchase-history-row small {
+  color: var(--apex-text-muted);
+}
+
+.purchases-cart article {
+  grid-template-columns: minmax(150px, 1fr) minmax(120px, 0.6fr) minmax(120px, 0.6fr) auto auto;
+}
+
+.purchases-totals,
+.purchases-detail-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--apex-surface-muted);
+}
+
+.purchases-totals p,
+.purchases-detail-totals p {
+  margin: 0;
+}
+
+.purchases-totals strong {
+  justify-self: end;
+  font-size: 18px;
+}
+
+.purchases-detail-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.purchases-detail-heading p {
+  margin-block: 6px 0;
+  color: var(--apex-text-muted);
+}
+
+.purchases-payment-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--apex-border);
+}
+
+.purchases-payment-form h3,
+.purchases-payment-form button {
+  grid-column: 1 / -1;
+}
+
+.purchase-history-row {
+  width: 100%;
+  cursor: pointer;
+  font: inherit;
+}
+
+.purchase-history-row:hover {
+  border-color: var(--apex-turquoise);
+  background: var(--apex-brand-subtle);
+}
+
+.purchases-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-block: 10px;
+}
+
+@media (max-width: 760px) {
+  .purchases-toolbar,
+  .purchases-cart article,
+  .purchases-product-results article,
+  .purchases-invoice-lines article,
+  .purchase-history-row,
+  .purchases-payment-form,
+  .purchases-totals,
+  .purchases-detail-totals {
+    grid-template-columns: 1fr;
+  }
+
+  .purchases-totals strong {
+    justify-self: start;
+  }
+}

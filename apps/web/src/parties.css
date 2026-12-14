@@ -1,0 +1,249 @@
+.parties-panel {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.party-toolbar {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(160px, 240px) auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.party-toolbar > .ui-button {
+  min-width: 140px;
+}
+
+.party-name,
+.party-contact,
+.party-currency-list {
+  display: grid;
+  gap: 4px;
+}
+
+.party-name strong {
+  color: var(--apex-text);
+  font-weight: 650;
+}
+
+.party-name span,
+.party-contact span,
+.party-currency-list span {
+  color: var(--apex-text-muted);
+  font-size: 12px;
+}
+
+.party-actions,
+.party-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.party-loading {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  color: var(--apex-text-muted);
+}
+
+.party-detail {
+  display: grid;
+  gap: 18px;
+}
+
+.party-detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.party-profile {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+  border-inline-start: 4px solid var(--apex-area-customers);
+  background: var(--apex-surface);
+  box-shadow: var(--apex-shadow-sm);
+}
+
+.party-profile h2 {
+  margin: 4px 0;
+  font-size: 24px;
+}
+
+.party-profile p:last-child {
+  margin: 0;
+  color: var(--apex-text-muted);
+}
+
+.party-eyebrow {
+  margin: 0;
+  color: var(--apex-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.party-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1px;
+  margin: 0;
+  border: 1px solid var(--apex-border);
+  background: var(--apex-border);
+}
+
+.party-contact-grid > div {
+  min-width: 0;
+  padding: 15px 17px;
+  background: var(--apex-surface);
+}
+
+.party-contact-grid dt {
+  color: var(--apex-text-muted);
+  font-size: 12px;
+}
+
+.party-contact-grid dd {
+  margin: 6px 0 0;
+  color: var(--apex-text);
+  overflow-wrap: anywhere;
+}
+
+.party-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.party-metrics article {
+  display: grid;
+  gap: 5px;
+  min-height: 86px;
+  padding: 15px 18px;
+  border-inline-start: 3px solid var(--apex-turquoise);
+  background: var(--apex-surface);
+  box-shadow: var(--apex-shadow-sm);
+}
+
+.party-metrics article span,
+.party-metrics article small {
+  color: var(--apex-text-muted);
+  font-size: 12px;
+}
+
+.party-metrics article strong {
+  color: var(--apex-text);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+
+.party-history {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-block-start: 3px solid var(--apex-area-sales);
+  background: var(--apex-surface);
+  box-shadow: var(--apex-shadow-sm);
+}
+
+.party-history h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.party-future-note {
+  margin: 0;
+  padding: 14px 16px;
+  border-inline-start: 3px solid var(--apex-amber);
+  background: color-mix(in srgb, var(--apex-amber) 9%, var(--apex-surface));
+  color: var(--apex-text-muted);
+  line-height: 1.6;
+}
+
+.party-dialog {
+  width: min(760px, calc(100vw - 32px));
+}
+
+.party-form {
+  display: grid;
+  gap: 20px;
+}
+
+.party-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.party-notes-field {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 7px;
+  color: var(--apex-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.party-notes-field textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: 11px 12px;
+  border: 1px solid var(--apex-border-strong);
+  border-radius: 8px;
+  background: var(--apex-surface);
+  color: var(--apex-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.party-notes-field textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--apex-turquoise) 32%, transparent);
+  outline-offset: 1px;
+}
+
+.party-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--apex-border);
+}
+
+@media (max-width: 760px) {
+  .party-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .party-toolbar > .ui-button {
+    width: 100%;
+  }
+
+  .party-actions {
+    min-width: 180px;
+  }
+}
+
+@media (max-width: 560px) {
+  .party-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .party-detail-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .party-profile {
+    padding: 18px;
+  }
+
+  .party-history {
+    padding: 15px;
+  }
+}
