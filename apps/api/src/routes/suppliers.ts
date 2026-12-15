@@ -1,4 +1,5 @@
 import { Router } from "express";
+import type { Request, Response } from "express";
 import { Types, type HydratedDocument } from "mongoose";
 import {
   partyHistoryQuerySchema,
@@ -244,7 +245,7 @@ suppliersRouter.patch(
 suppliersRouter.delete(
   "/suppliers/:id",
   requirePermission("suppliers:write"),
-  async (request, response) => {
+  async (request: Request<{ id: string }>, response: Response) => {
     const supplier = await Supplier.findByIdAndUpdate(
       objectId(request.params.id),
       { $set: { status: "archived" } },
