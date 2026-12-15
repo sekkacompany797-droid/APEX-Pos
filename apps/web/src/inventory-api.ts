@@ -17,7 +17,7 @@ export function clearAccessToken(expired = false) {
 }
 
 export const inventoryApi = createInventoryApi({
-  baseUrl: import.meta.env.VITE_API_URL ?? "http://localhost:4000",
+  baseUrl: import.meta.env.VITE_API_URL ?? "https://apex-pos-api-k45y.onrender.com",
   getAccessToken: readAccessToken,
   onUnauthorized: () => clearAccessToken(true),
 });

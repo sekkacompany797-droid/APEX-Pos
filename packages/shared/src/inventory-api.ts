@@ -159,7 +159,10 @@ export function createInventoryApi({
   getAccessToken,
   onUnauthorized,
 }: InventoryApiOptions) {
-  const root = `${baseUrl.replace(/\/+$/, "")}/api/v1`;
+  const normalizedBaseUrl = baseUrl.replace(/\/+$/, "");
+  const root = /\/api\/v1$/i.test(normalizedBaseUrl)
+    ? normalizedBaseUrl
+    : `${normalizedBaseUrl}/api/v1`;
 
   async function request<T>(
     path: string,

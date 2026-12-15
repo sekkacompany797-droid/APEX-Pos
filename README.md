@@ -98,6 +98,15 @@ development machine's LAN address for a physical device. These are public API
 origins, not secrets. Both clients store only the short-lived access token
 locally and use it to authenticate requests to the same API.
 
+For the hosted API, set:
+
+- `VITE_API_URL=https://apex-pos-api-k45y.onrender.com`
+- `EXPO_PUBLIC_API_URL=https://apex-pos-api-k45y.onrender.com`
+
+Both variables may also use the full API root
+`https://apex-pos-api-k45y.onrender.com/api/v1`; the shared client normalizes
+this value and does not append `/api/v1` twice.
+
 ## Authentication and permissions
 
 - Passwords are hashed with bcrypt; password input is limited to bcrypt's

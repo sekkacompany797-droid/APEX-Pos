@@ -24,7 +24,7 @@ export function subscribeToSession(listener: (token: string | null, expired: boo
 }
 
 export const inventoryApi = createInventoryApi({
-  baseUrl: process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:4000",
+  baseUrl: process.env.EXPO_PUBLIC_API_URL ?? "https://apex-pos-api-k45y.onrender.com",
   getAccessToken: readAccessToken,
   onUnauthorized: () => { void clearAccessToken(true); },
 });
