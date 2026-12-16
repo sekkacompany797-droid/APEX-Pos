@@ -24,6 +24,7 @@ export interface SaleCustomerSnapshot {
 }
 
 export interface SaleRecord {
+  businessId: Types.ObjectId | null;
   actorId: Types.ObjectId;
   customerId?: Types.ObjectId;
   customerSnapshot?: SaleCustomerSnapshot;
@@ -83,11 +84,12 @@ const customerSnapshotSchema = new Schema<SaleCustomerSnapshot>(
 
 const saleSchema = new Schema<SaleRecord>(
   {
+    businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
     actorId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     customerId: { type: Schema.Types.ObjectId, ref: "Customer" },
     customerSnapshot: { type: customerSnapshotSchema },
     idempotencyKey: { type: String, required: true, trim: true, maxlength: 128 },
-    invoiceNumber: { type: String, required: true, trim: true, maxlength: 64, unique: true },
+    invoiceNumber: { type: String, required: true, trim: true, maxlength: 64 },
     cashierName: { type: String, required: true, trim: true, maxlength: 120 },
     items: { type: [saleLineSchema], required: true, validate: (items: SaleLineRecord[]) => items.length > 0 },
     subtotalCents: { type: Number, required: true, min: 0 },
@@ -104,6 +106,7 @@ const saleSchema = new Schema<SaleRecord>(
 );
 
 saleSchema.index({ actorId: 1, idempotencyKey: 1 }, { unique: true });
+saleSchema.index({ businessId: 1, invoiceNumber: 1 }, { unique: true });
 saleSchema.index({ createdAt: -1, _id: -1 });
 saleSchema.index({ paymentMethod: 1, createdAt: -1 });
 saleSchema.index({ "items.sku": 1 });

@@ -410,6 +410,9 @@ businessRouter.put("/settings", requirePermission("settings:write"), async (requ
 });
 
 businessRouter.get("/reports/summary", requirePermission("reports:read"), async (request, response) => {
+  const businessId = request.principal?.businessId
+    ? new Types.ObjectId(request.principal.businessId)
+    : null;
   const startDate = typeof request.query.startDate === "string" ? new Date(`${request.query.startDate}T00:00:00.000Z`) : undefined;
   const endDate = typeof request.query.endDate === "string" ? new Date(`${request.query.endDate}T00:00:00.000Z`) : undefined;
   const createdAt: Record<string, Date> = {};
@@ -425,11 +428,11 @@ businessRouter.get("/reports/summary", requirePermission("reports:read"), async 
     expenseFilter.date = createdAt;
   }
   const [sales, purchases, expenses, salesReturns, purchaseReturns] = await Promise.all([
-    Sale.aggregate([{ $match: { status: "completed", ...saleFilter } }, { $group: { _id: null, salesCents: { $sum: "$totalCents" }, subtotalCents: { $sum: "$subtotalCents" }, taxCents: { $sum: "$taxCents" }, discountsCents: { $sum: "$discountCents" } } }]),
-    Purchase.aggregate([{ $match: saleFilter }, { $group: { _id: null, purchasesCents: { $sum: "$totalCents" } } }]),
-    Expense.aggregate([{ $match: expenseFilter }, { $group: { _id: null, expensesCents: { $sum: "$amountCents" } } }]),
-    SalesReturn.aggregate([{ $match: saleFilter.createdAt ? { createdAt: saleFilter.createdAt } : {} }, { $group: { _id: null, refundsCents: { $sum: "$refundAmountCents" } } }]),
-    PurchaseReturn.aggregate([{ $match: saleFilter.createdAt ? { createdAt: saleFilter.createdAt } : {} }, { $group: { _id: null, refundsCents: { $sum: "$refundAmountCents" } } }]),
+    Sale.aggregate([{ $match: { businessId, status: "completed", ...saleFilter } }, { $group: { _id: null, salesCents: { $sum: "$totalCents" }, subtotalCents: { $sum: "$subtotalCents" }, taxCents: { $sum: "$taxCents" }, discountsCents: { $sum: "$discountCents" } } }]),
+    Purchase.aggregate([{ $match: { businessId, ...saleFilter } }, { $group: { _id: null, purchasesCents: { $sum: "$totalCents" } } }]),
+    Expense.aggregate([{ $match: { businessId, ...expenseFilter } }, { $group: { _id: null, expensesCents: { $sum: "$amountCents" } } }]),
+    SalesReturn.aggregate([{ $match: { businessId, ...(saleFilter.createdAt ? { createdAt: saleFilter.createdAt } : {}) } }, { $group: { _id: null, refundsCents: { $sum: "$refundAmountCents" } } }]),
+    PurchaseReturn.aggregate([{ $match: { businessId, ...(saleFilter.createdAt ? { createdAt: saleFilter.createdAt } : {}) } }, { $group: { _id: null, refundsCents: { $sum: "$refundAmountCents" } } }]),
   ]);
   const salesRow = sales[0] ?? { salesCents: 0, subtotalCents: 0, taxCents: 0, discountsCents: 0 };
   const purchasesCents = purchases[0]?.purchasesCents ?? 0;
@@ -455,7 +458,10 @@ businessRouter.get("/reports/summary", requirePermission("reports:read"), async 
 
 businessRouter.get("/reports/advanced", requirePermission("reports:read"), async (request, response) => {
   const query = reportQuerySchema.parse(request.query);
-  const match: Record<string, unknown> = { status: "completed" };
+  const businessId = request.principal?.businessId
+    ? new Types.ObjectId(request.principal.businessId)
+    : null;
+  const match: Record<string, unknown> = { businessId, status: "completed" };
   if (query.startDate || query.endDate) {
     const range: Record<string, Date> = {};
     if (query.startDate) range.$gte = new Date(`${query.startDate}T00:00:00.000Z`);
@@ -542,6 +548,7 @@ businessRouter.get("/reports/advanced", requirePermission("reports:read"), async
       });
     })(),
     InventoryMovement.aggregate([
+      { $match: { businessId } },
       ...(query.startDate || query.endDate ? [{
         $match: (() => {
           const range: Record<string, Date> = {};

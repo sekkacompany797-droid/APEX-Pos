@@ -24,7 +24,7 @@ import {
   type ProductResponse,
   type SalesConfig,
 } from "@apex-pos/shared";
-import { Badge, Button, Card, EmptyState, Input, LoadingIndicator, Select, Toast } from "./ui";
+import { Badge, Button, Card, DateInput, Dialog, EmptyState, Input, LoadingIndicator, Select, Toast } from "./ui";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { inventoryApi } from "../src/inventory-api";
 import { languageController } from "../src/i18n";
@@ -117,6 +117,10 @@ export function SalesScreen({ onNavigate, onSignOut, view }: Props) {
   const [invoicePageNumber, setInvoicePageNumber] = useState(1);
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceResponse | null>(null);
   const idempotencyKey = useRef(createIdempotencyKey());
+  const [customerDialogOpen, setCustomerDialogOpen] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerSaving, setCustomerSaving] = useState(false);
 
   const discountAmount = Number(discountInput);
   const totals = useMemo(
@@ -266,6 +270,33 @@ export function SalesScreen({ onNavigate, onSignOut, view }: Props) {
           : line)
       : [...current, { product, quantity: 1 }],
     );
+  }
+
+  async function createCustomer() {
+    if (customerSaving) return;
+    const name = customerName.trim();
+    if (!name) {
+      setNotice({ key: "sales.customerLoadFailed", tone: "error" });
+      return;
+    }
+    setCustomerSaving(true);
+    try {
+      const created = await inventoryApi.createCustomer({
+        name: { en: name, ar: name },
+        type: "individual",
+        phone: customerPhone.trim() || undefined,
+      });
+      setCustomers((current) => [created, ...current]);
+      setSelectedCustomerId(created.id);
+      setCustomerSearch(localizedName(created.name, language));
+      setCustomerDialogOpen(false);
+      setCustomerName("");
+      setCustomerPhone("");
+    } catch (cause) {
+      setNotice({ key: errorKey(cause), tone: "error" });
+    } finally {
+      setCustomerSaving(false);
+    }
   }
 
   async function completeSale() {
@@ -489,6 +520,9 @@ export function SalesScreen({ onNavigate, onSignOut, view }: Props) {
                     ]}
                     onChange={setSelectedCustomerId}
                   />
+                  <Button variant="secondary" onPress={() => setCustomerDialogOpen(true)}>
+                    {language === "ar" ? "إضافة عميل" : "Add Customer"}
+                  </Button>
                   {customerLookupError && (
                     <Text style={[styles.meta, { color: colors.warning, fontFamily: getFontFamily(language) }]}>
                       {t("sales.customerLoadFailed")}
@@ -599,8 +633,8 @@ export function SalesScreen({ onNavigate, onSignOut, view }: Props) {
               placeholder={t("sales.allPayments")}
               onChange={(value) => { setPaymentFilter(value); setInvoicePageNumber(1); }}
             />
-            <Input label={t("sales.startDate")} value={startDate} onChangeText={(value) => { setStartDate(value); setInvoicePageNumber(1); }} placeholder={t("sales.dateFormatHint")} textDirection="ltr" />
-            <Input label={t("sales.endDate")} value={endDate} onChangeText={(value) => { setEndDate(value); setInvoicePageNumber(1); }} placeholder={t("sales.dateFormatHint")} textDirection="ltr" />
+            <DateInput label={t("sales.startDate")} value={startDate} onChange={(value) => { setStartDate(value); setInvoicePageNumber(1); }} />
+            <DateInput label={t("sales.endDate")} value={endDate} onChange={(value) => { setEndDate(value); setInvoicePageNumber(1); }} />
             {invoiceLoading ? <LoadingIndicator label={t("sales.loadingInvoices")} /> : invoicePage?.items.length ? (
               invoicePage.items.map((invoice) => (
                 <Pressable key={invoice.id} onPress={() => setSelectedInvoice(invoice)} accessibilityRole="button">
@@ -662,6 +696,27 @@ export function SalesScreen({ onNavigate, onSignOut, view }: Props) {
           </Card>
         )}
       </ScrollView>
+      <Dialog visible={customerDialogOpen} title={language === "ar" ? "إضافة عميل" : "Add Customer"} onClose={() => setCustomerDialogOpen(false)}>
+        <View style={{ padding: 16, gap: 12 }}>
+          <Input
+            label={language === "ar" ? "اسم العميل" : "Customer name"}
+            value={customerName}
+            onChangeText={setCustomerName}
+            textDirection={language === "ar" ? "rtl" : "ltr"}
+            required
+          />
+          <Input
+            label={language === "ar" ? "رقم الهاتف" : "Phone"}
+            value={customerPhone}
+            onChangeText={setCustomerPhone}
+            textDirection="ltr"
+            keyboardType="phone-pad"
+          />
+          <Button loading={customerSaving} onPress={() => void createCustomer()}>
+            {language === "ar" ? "حفظ العميل" : "Save Customer"}
+          </Button>
+        </View>
+      </Dialog>
     </SafeAreaView>
   );
 }

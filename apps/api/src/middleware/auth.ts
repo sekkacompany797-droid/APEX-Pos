@@ -2,8 +2,9 @@ import type { NextFunction, Request, Response } from "express";
 import { getJwtSecret } from "../config/env.js";
 import { User } from "../models/user.js";
 import { verifyAccessToken } from "../security/tokens.js";
-import type { Permission } from "@apex-pos/shared/auth";
+import type { Permission, Role } from "@apex-pos/shared/auth";
 import { effectivePermissions } from "../security/permissions.js";
+import { tenantContext } from "../security/tenant-context.js";
 
 declare global {
   namespace Express {
@@ -12,7 +13,8 @@ declare global {
         id: string;
         email: string;
         displayName: string;
-        role: "admin" | "staff";
+        role: Role | "staff";
+        businessId?: string | null;
         permissions: Permission[];
       };
     }
@@ -40,7 +42,7 @@ export async function authenticate(request: Request, response: Response, next: N
   }
 
   const user = await User.findById(principal.id).select(
-    "email displayName role permissions active tokenVersion",
+    "email displayName role permissions active tokenVersion businessId",
   );
   if (!user || !user.active || user.tokenVersion !== principal.tokenVersion) {
     response.status(401).json({ error: { code: "invalid_access_token" } });
@@ -53,8 +55,11 @@ export async function authenticate(request: Request, response: Response, next: N
     displayName: user.displayName,
     role: user.role,
     permissions: effectivePermissions(user.role, user.permissions),
+    businessId: user.businessId?.toString() ?? principal.businessId,
   };
-  next();
+  tenantContext.run({
+    businessId: user.businessId?.toString() ?? principal.businessId,
+  }, () => next());
 }
 
 export function requirePermission(permission: Permission) {
@@ -65,4 +70,10 @@ export function requirePermission(permission: Permission) {
     }
     next();
   };
+}
+
+export function tenantFilter(request: Request): { businessId: string } | { businessId: null } {
+  return request.principal?.businessId
+    ? { businessId: request.principal.businessId }
+    : { businessId: null };
 }

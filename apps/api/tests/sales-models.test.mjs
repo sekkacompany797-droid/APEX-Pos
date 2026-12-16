@@ -27,5 +27,12 @@ test("sale stock ledger records retain an invoice and sale reference", () => {
     "sale",
     "sale-return",
     "purchase-return",
+    "new-purchase",
+    "customer-return",
+    "opening-balance",
+    "stock-correction-increase",
+    "stock-correction-decrease",
+    "return-to-supplier",
+    "damaged-lost",
   ]);
 });

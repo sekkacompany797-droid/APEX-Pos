@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import jwt from "jsonwebtoken";
 
@@ -7,12 +8,14 @@ process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = secret;
 process.env.MONGODB_URI = "";
 
-const [{ app }, { issueAccessToken, verifyAccessToken }, { hashPassword, verifyPassword }, { User }] =
+const [{ app }, { issueAccessToken, verifyAccessToken }, { hashPassword, verifyPassword }, { User }, { Business }, { tenantContext }] =
   await Promise.all([
     import("../dist/app.js"),
     import("../dist/security/tokens.js"),
     import("../dist/security/password.js"),
     import("../dist/models/user.js"),
+    import("../dist/models/business.js"),
+    import("../dist/security/tenant-context.js"),
   ]);
 let server;
 let origin;
@@ -70,6 +73,7 @@ test("access tokens require the configured signing context, expiry, and valid cl
     role: "admin",
     permissions: user.permissions,
     tokenVersion: 3,
+    businessId: null,
   });
   assert.equal(verifyAccessToken(token, `${secret}-wrong`), null);
 
@@ -94,11 +98,14 @@ test("access tokens require the configured signing context, expiry, and valid cl
 });
 
 test("existing administrator records receive new permissions without a database migration", async () => {
-  const { effectivePermissions } = await import("../dist/security/permissions.js");
+  const { effectivePermissions, isOwnerProtected } = await import("../dist/security/permissions.js");
   const effective = effectivePermissions("admin", ["inventory:read"]);
   assert.ok(effective.includes("sales:read"));
   assert.ok(effective.includes("sales:write"));
   assert.deepEqual(effectivePermissions("staff", ["inventory:read"]), ["inventory:read"]);
+  assert.equal(isOwnerProtected("admin", "owner"), true);
+  assert.equal(isOwnerProtected("owner", "owner"), false);
+  assert.equal(isOwnerProtected("admin", "manager"), false);
 });
 
 test("passwords use bcrypt and bootstrap admin uniqueness is backed by a partial index", async () => {
@@ -112,4 +119,51 @@ test("passwords use bcrypt and bootstrap admin uniqueness is backed by a partial
     ([fields, options]) => fields.isBootstrapAdmin === 1 && options.unique === true,
   );
   assert.deepEqual(bootstrapIndex?.[1].partialFilterExpression, { isBootstrapAdmin: true });
+});
+
+test("business and tenant models define isolated ownership fields", () => {
+  assert.ok(Business.schema.path("email"));
+  assert.ok(Business.schema.path("ownerUserId"));
+  assert.ok(User.schema.path("businessId"));
+  assert.ok(User.schema.path("phone"));
+  assert.ok(User.schema.path("lastLoginAt"));
+
+  const userRole = User.schema.path("role");
+  assert.deepEqual(
+    userRole.enumValues,
+    ["owner", "admin", "manager", "cashier", "inventory_manager", "staff"],
+  );
+});
+
+test("tenant context can distinguish separate businesses", () => {
+  const outside = tenantContext.getStore();
+  assert.equal(outside, undefined);
+
+  const inside = tenantContext.run(
+    { businessId: "64b000000000000000000001" },
+    () => tenantContext.getStore(),
+  );
+  assert.deepEqual(inside, { businessId: "64b000000000000000000001" });
+  assert.equal(tenantContext.getStore(), undefined);
+});
+
+test("public registration creates an owner without privileged role selection", async () => {
+  const source = await readFile(new URL("../src/routes/auth.ts", import.meta.url), "utf8");
+  assert.match(source, /role:\s*"owner"/);
+  assert.match(source, /isBootstrapAdmin:\s*false/);
+  assert.match(source, /registrationLimiter/);
+  assert.ok(source.includes("auth/register-business"));
+});
+
+test("report aggregates include explicit businessId tenant filters", async () => {
+  const source = await readFile(new URL("../src/routes/business.ts", import.meta.url), "utf8");
+  assert.ok(source.includes('Sale.aggregate([{ $match: { businessId'));
+  assert.ok(source.includes('Purchase.aggregate([{ $match: { businessId'));
+  assert.ok(source.includes("InventoryMovement.aggregate(["));
+  assert.ok(source.includes("{ $match: { businessId } }"));
+});
+
+test("access sessions use a sensible eight-hour lifetime", async () => {
+  const { accessTokenLifetimeSeconds } = await import("../dist/security/tokens.js");
+  assert.equal(accessTokenLifetimeSeconds, 8 * 60 * 60);
 });

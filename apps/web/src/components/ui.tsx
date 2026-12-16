@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
   type InputHTMLAttributes,
@@ -45,8 +46,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
-  hint?: string;
-  error?: string;
+  hint?: string | undefined;
+  error?: string | undefined;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -84,6 +85,90 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
   },
 );
 
+export interface DateInputProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+  language?: "ar" | "en";
+  error?: string;
+}
+
+export function DateInput({ label, value, onChange, required, language = "en", error }: DateInputProps) {
+  const [open, setOpen] = useState(false);
+  const isArabic = language === "ar";
+  const selected = value ? new Date(`${value}T12:00:00`) : new Date();
+  const [month, setMonth] = useState(new Date(selected.getFullYear(), selected.getMonth(), 1));
+  const locale = isArabic ? "ar-EG-u-nu-latn" : "en-US";
+  const monthLabel = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month);
+  const start = new Date(month.getFullYear(), month.getMonth(), 1);
+  const firstDay = isArabic ? (start.getDay() + 1) % 7 : start.getDay();
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const weekdayLabels = isArabic
+    ? ["س", "ح", "ن", "ث", "ر", "خ", "ج"]
+    : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const days = Array.from({ length: 42 }, (_, index) => {
+    const day = index - firstDay + 1;
+    return day >= 1 && day <= daysInMonth
+      ? new Date(month.getFullYear(), month.getMonth(), day)
+      : null;
+  });
+  const displayed = value
+    ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(selected)
+    : "";
+
+  function shiftMonth(delta: number) {
+    setMonth((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1));
+  }
+
+  return (
+    <div className="ui-field ui-calendar-field" dir={isArabic ? "rtl" : "ltr"}>
+      <label className="ui-label">{label}{required && <span className="ui-required" aria-hidden="true"> *</span>}</label>
+      <button
+        type="button"
+        className={`ui-input ui-calendar-trigger ${error ? "ui-input--error" : ""}`.trim()}
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        {displayed || (isArabic ? "اختر التاريخ" : "Choose date")}
+      </button>
+      {open && (
+        <div className="ui-calendar" role="dialog" aria-label={label} dir={isArabic ? "rtl" : "ltr"}>
+          <div className="ui-calendar-header">
+            <button type="button" onClick={() => shiftMonth(-1)} aria-label={isArabic ? "الشهر السابق" : "Previous month"}>‹</button>
+            <strong>{monthLabel}</strong>
+            <button type="button" onClick={() => shiftMonth(1)} aria-label={isArabic ? "الشهر التالي" : "Next month"}>›</button>
+          </div>
+          <div className="ui-calendar-weekdays" aria-hidden="true">
+            {weekdayLabels.map((weekday, index) => <span key={`${weekday}-${index}`}>{weekday}</span>)}
+          </div>
+          <div className="ui-calendar-grid">
+            {days.map((day, index) => {
+              if (!day) return <span key={`empty-${index}`} />;
+              const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+              const labelText = new Intl.NumberFormat(locale, { useGrouping: false }).format(day.getDate());
+              return (
+                <button
+                  key={iso}
+                  type="button"
+                  className={iso === value ? "ui-calendar-day ui-calendar-day--selected" : "ui-calendar-day"}
+                  onClick={() => {
+                    onChange(iso);
+                    setOpen(false);
+                  }}
+                >
+                  {labelText}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {error && <span className="ui-field-error" role="alert">{error}</span>}
+    </div>
+  );
+}
+
 export interface SelectOption {
   label: string;
   value: string;
@@ -93,8 +178,8 @@ export interface SelectOption {
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label: string;
   options: readonly SelectOption[];
-  hint?: string;
-  error?: string;
+  hint?: string | undefined;
+  error?: string | undefined;
   placeholder?: string;
 }
 
@@ -315,6 +400,11 @@ export interface ToastProps {
 
 export function Toast({ message, onDismiss, tone = "info" }: ToastProps) {
   const { t } = useTranslation();
+  useEffect(() => {
+    if (!onDismiss) return;
+    const timer = window.setTimeout(onDismiss, tone === "error" ? 6000 : 3500);
+    return () => window.clearTimeout(timer);
+  }, [message, tone, onDismiss]);
 
   return (
     <div

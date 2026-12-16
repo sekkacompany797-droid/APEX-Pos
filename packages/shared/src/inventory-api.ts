@@ -24,6 +24,8 @@ import {
 } from "./inventory.js";
 import {
   authSessionSchema,
+  businessRegistrationSchema,
+  changePasswordSchema,
   authUserSchema,
   loginInputSchema,
   paginatedUsersSchema,
@@ -33,6 +35,8 @@ import {
   type AuthSession,
   type AuthUser,
   type LoginInput,
+  type BusinessRegistrationInput,
+  type ChangePasswordInput,
   type UserInput,
   type UserUpdate,
 } from "./auth.js";
@@ -175,7 +179,12 @@ export function createInventoryApi({
     if (init.body) headers.set("Content-Type", "application/json");
     if (token) headers.set("Authorization", `Bearer ${token}`);
 
-    const response = await fetcher(`${root}${path}`, { ...init, headers });
+    let response: Response;
+    try {
+      response = await fetcher(`${root}${path}`, { ...init, headers });
+    } catch {
+      throw new InventoryApiError(0, "network_error");
+    }
 
     if (response.status === 204) return schema.parse(undefined);
     let body: unknown;
@@ -206,6 +215,17 @@ export function createInventoryApi({
     paginatedResponseSchema(schema);
 
   return {
+    registerBusiness(input: BusinessRegistrationInput): Promise<{ businessId: string; accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number; user: AuthUser }> {
+      const body = businessRegistrationSchema.parse(input);
+      return request("/auth/register-business", z.object({
+        businessId: z.string(),
+        accessToken: z.string().min(1),
+        refreshToken: z.string().min(1),
+        tokenType: z.literal("Bearer"),
+        expiresIn: z.number().int().positive(),
+        user: authUserSchema,
+      }), { method: "POST", body: JSON.stringify(body) });
+    },
     login(input: LoginInput): Promise<AuthSession> {
       const body = loginInputSchema.parse(input);
       return request("/auth/login", authSessionSchema, {
@@ -213,10 +233,31 @@ export function createInventoryApi({
         body: JSON.stringify(body),
       });
     },
+    changePassword(input: ChangePasswordInput): Promise<void> {
+      const body = changePasswordSchema.parse(input);
+      return request("/auth/change-password", noContentSchema, {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+    },
+    refreshSession(refreshToken: string): Promise<{ accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number }> {
+      return request("/auth/refresh", z.object({
+        accessToken: z.string().min(1),
+        refreshToken: z.string().min(1),
+        tokenType: z.literal("Bearer"),
+        expiresIn: z.number().int().positive(),
+      }), {
+        method: "POST",
+        body: JSON.stringify({ refreshToken }),
+      });
+    },
+    logout(): Promise<void> {
+      return request("/auth/logout", noContentSchema, { method: "POST" });
+    },
     currentUser(): Promise<AuthUser> {
       return request("/auth/me", authUserSchema);
     },
-    listUsers(query: { search?: string; page?: number; limit?: number } = {}) {
+    listUsers(query: { search?: string; role?: string; status?: "active" | "inactive"; page?: number; limit?: number } = {}) {
       const parsed = userListQuerySchema.parse(query);
       return request("/users" + queryString(parsed), paginatedUsersSchema);
     },
@@ -227,6 +268,15 @@ export function createInventoryApi({
         body: JSON.stringify(body),
       });
     },
+    getUser(id: string): Promise<AuthUser> {
+      return request(`/users/${id}`, authUserSchema);
+    },
+    listRoles(): Promise<{ roles: string[] }> {
+      return request("/roles", z.object({ roles: z.array(z.string()) }));
+    },
+    listPermissions(): Promise<{ permissions: string[] }> {
+      return request("/permissions", z.object({ permissions: z.array(z.string()) }));
+    },
     updateUser(id: string, input: UserUpdate): Promise<AuthUser> {
       const body = userUpdateSchema.parse(input);
       return request(`/users/${id}`, authUserSchema, {
@@ -235,7 +285,16 @@ export function createInventoryApi({
       });
     },
     deactivateUser(id: string) {
-      return request<void>(`/users/${id}`, noContentSchema, { method: "DELETE" });
+      return request<AuthUser>(`/users/${id}/status`, authUserSchema, {
+        method: "PATCH",
+        body: JSON.stringify({ active: false }),
+      });
+    },
+    setUserStatus(id: string, active: boolean): Promise<AuthUser> {
+      return request<AuthUser>(`/users/${id}/status`, authUserSchema, {
+        method: "PATCH",
+        body: JSON.stringify({ active }),
+      });
     },
     listCustomers(query: PartyListQuery = {}) {
       const parsed = partyListQuerySchema.parse(query);

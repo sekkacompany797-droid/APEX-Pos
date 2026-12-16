@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: apex-pos-staging
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build --workspace @apex-pos/shared && npm run build --workspace @apex-pos/api
+    startCommand: npm run start --workspace @apex-pos/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: staging
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: BROWSER_USE_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+
+  - type: web
+    name: apex-pos-staging-web
+    runtime: static
+    buildCommand: npm ci && npm run build --workspace @apex-pos/shared && npm run build --workspace @apex-pos/web
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false

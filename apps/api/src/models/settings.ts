@@ -1,6 +1,7 @@
-import { Schema, model } from "mongoose";
+import { Schema, Types, model } from "mongoose";
 
 export interface BusinessSettingsRecord {
+  businessId: Types.ObjectId | null;
   singleton: "business";
   businessName: string;
   businessNameAr?: string;
@@ -18,6 +19,7 @@ export interface BusinessSettingsRecord {
   createdAt: Date;
 }
 const settingsSchema = new Schema<BusinessSettingsRecord>({
+  businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
   singleton: { type: String, enum: ["business"], required: true, unique: true, default: "business" },
   businessName: { type: String, required: true, trim: true },
   businessNameAr: String,

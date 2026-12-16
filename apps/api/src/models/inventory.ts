@@ -1,6 +1,7 @@
 import { Schema, Types, model } from "mongoose";
 
 export interface InventoryRecord {
+  businessId: Types.ObjectId | null;
   productId: Types.ObjectId;
   quantity: number;
   lowStockThreshold: number;
@@ -9,6 +10,7 @@ export interface InventoryRecord {
 
 const inventorySchema = new Schema(
   {
+    businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
     productId: {
       type: Schema.Types.ObjectId,
       ref: "Product",

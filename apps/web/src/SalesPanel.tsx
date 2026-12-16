@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
   calculateSaleTotals,
@@ -15,7 +15,7 @@ import {
   type ProductResponse,
   type SalesConfig,
 } from "@apex-pos/shared";
-import { Badge, Button, Input, Select, Table, Toast, type TableColumn } from "./components";
+import { Badge, Button, DateInput, Dialog, Input, Select, Table, Toast, type TableColumn } from "./components";
 import { inventoryApi } from "./inventory-api";
 import { languageController } from "./i18n";
 import "./sales.css";
@@ -91,6 +91,9 @@ export function SalesPanel({ view }: SalesPanelProps) {
   const [endDate, setEndDate] = useState("");
   const [invoicePageNumber, setInvoicePageNumber] = useState(1);
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceResponse | null>(null);
+  const [customerDialog, setCustomerDialog] = useState(false);
+  const [customerSaving, setCustomerSaving] = useState(false);
+  const [customerDialogError, setCustomerDialogError] = useState("");
 
   const discountAmount = Number(discountInput);
   const totals = useMemo(
@@ -189,7 +192,10 @@ export function SalesPanel({ view }: SalesPanelProps) {
   }, [search, view]);
 
   function addProduct(product: ProductResponse) {
-    if (product.quantity <= 0) return;
+    if (product.quantity <= 0) {
+      setCartError("sales.insufficientStock");
+      return;
+    }
     setCartError(null);
     const existing = cart.find((line) => line.product.id === product.id);
     if (existing?.quantity !== undefined && existing.quantity + 1 > product.quantity) {
@@ -208,6 +214,34 @@ export function SalesPanel({ view }: SalesPanelProps) {
     if (event.key === "Enter" && products[0]) {
       event.preventDefault();
       addProduct(products[0]);
+    }
+  }
+
+  async function createCustomer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (customerSaving) return;
+    const form = new FormData(event.currentTarget);
+    const customerName = String(form.get("customerName") ?? "").trim();
+    if (!customerName) {
+      setCustomerDialogError("Customer name is required.");
+      return;
+    }
+    setCustomerSaving(true);
+    setCustomerDialogError("");
+    try {
+      const created = await inventoryApi.createCustomer({
+        name: { en: customerName, ar: customerName },
+        type: "individual",
+        phone: String(form.get("customerPhone") ?? "").trim() || undefined,
+      });
+      setCustomers((current) => [created, ...current]);
+      setSelectedCustomerId(created.id);
+      setCustomerSearch(localizedName(created.name, language));
+      setCustomerDialog(false);
+    } catch (cause) {
+      setCustomerDialogError(cause instanceof Error ? cause.message : "Customer could not be saved.");
+    } finally {
+      setCustomerSaving(false);
     }
   }
 
@@ -313,6 +347,19 @@ export function SalesPanel({ view }: SalesPanelProps) {
   return (
     <section className="sales-workspace" dir={getTextDirection(language)}>
       {notice && <Toast message={t(notice.key)} tone={notice.tone} onDismiss={() => setNotice(null)} />}
+      <Dialog open={customerDialog} title="Add Customer" onClose={() => setCustomerDialog(false)} className="inventory-dialog inventory-dialog--compact">
+        <form className="inventory-form" onSubmit={(event) => void createCustomer(event)}>
+          <div className="inventory-form-grid">
+            <Input name="customerName" label="Customer name" required />
+            <Input name="customerPhone" label="Phone" />
+          </div>
+          {customerDialogError && <p className="auth-error" role="alert">{customerDialogError}</p>}
+          <div className="inventory-form-actions">
+            <Button type="button" variant="secondary" onClick={() => setCustomerDialog(false)}>Cancel</Button>
+            <Button type="submit" loading={customerSaving}>Save Customer</Button>
+          </div>
+        </form>
+      </Dialog>
 
       {view === "checkout" ? (
         <>
@@ -357,9 +404,17 @@ export function SalesPanel({ view }: SalesPanelProps) {
                           variant="secondary"
                           disabled={product.quantity <= 0}
                           onClick={() => addProduct(product)}
+                          title={product.quantity <= 0
+                            ? t("sales.insufficientStock")
+                            : undefined}
                         >
                           {t("sales.addToCart")}
                         </Button>
+                        {product.quantity <= 0 && (
+                          <small className="sales-field-hint" role="status">
+                            {t("sales.insufficientStock")}
+                          </small>
+                        )}
                       </div>
                     </article>
                   ))}
@@ -393,6 +448,9 @@ export function SalesPanel({ view }: SalesPanelProps) {
                     }))}
                     placeholder={t("sales.walkIn")}
                   />
+                  <Button type="button" variant="secondary" size="sm" onClick={() => setCustomerDialog(true)}>
+                    Add Customer
+                  </Button>
                   {customerLookupError && <p className="sales-field-hint" role="status">{t("sales.customerLoadFailed")}</p>}
                 </div>
               )}
@@ -543,21 +601,21 @@ export function SalesPanel({ view }: SalesPanelProps) {
                 options={dateFilterOptions}
                 placeholder={t("sales.allPayments")}
               />
-              <Input
+              <DateInput
                 label={t("sales.startDate")}
-                type="date"
                 value={startDate}
-                onChange={(event) => {
-                  setStartDate(event.target.value);
+                language={language === "ar" ? "ar" : "en"}
+                onChange={(value) => {
+                  setStartDate(value);
                   setInvoicePageNumber(1);
                 }}
               />
-              <Input
+              <DateInput
                 label={t("sales.endDate")}
-                type="date"
                 value={endDate}
-                onChange={(event) => {
-                  setEndDate(event.target.value);
+                language={language === "ar" ? "ar" : "en"}
+                onChange={(value) => {
+                  setEndDate(value);
                   setInvoicePageNumber(1);
                 }}
               />

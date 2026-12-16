@@ -22,7 +22,7 @@ import {
   type PurchaseResponse,
   type SupplierResponse,
 } from "@apex-pos/shared";
-import { Badge, Button, Card, EmptyState, Input, LoadingIndicator, Select, Toast } from "./ui";
+import { Badge, Button, Card, DateInput, Dialog, EmptyState, Input, LoadingIndicator, Select, Toast } from "./ui";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { inventoryApi } from "../src/inventory-api";
 import { languageController } from "../src/i18n";
@@ -101,6 +101,10 @@ export function PurchasesScreen({ onNavigate, onSignOut }: Props) {
   const [notice, setNotice] = useState<{ key: "purchases.purchaseSaved" | "purchases.paymentSaved"; tone: "success" | "error" } | null>(null);
   const purchaseRequest = useRef<{ fingerprint: string; key: string } | null>(null);
   const paymentRequest = useRef<{ fingerprint: string; key: string } | null>(null);
+  const [supplierDialogOpen, setSupplierDialogOpen] = useState(false);
+  const [supplierName, setSupplierName] = useState("");
+  const [supplierPhone, setSupplierPhone] = useState("");
+  const [supplierSaving, setSupplierSaving] = useState(false);
 
   const loadPurchases = useCallback(async () => {
     if (!canRead) {
@@ -192,6 +196,33 @@ export function PurchasesScreen({ onNavigate, onSignOut }: Props) {
 
   function updateItem(productId: string, field: "quantity" | "unitCost", value: string) {
     setItems((current) => current.map((item) => item.product.id === productId ? { ...item, [field]: value } : item));
+  }
+
+  async function createSupplier() {
+    if (supplierSaving) return;
+    const name = supplierName.trim();
+    const phone = supplierPhone.trim();
+    if (!name || phone.replace(/\D/g, "").length < 6) {
+      setError("purchases.invalidForm");
+      return;
+    }
+    setSupplierSaving(true);
+    try {
+      const created = await inventoryApi.createSupplier({
+        name: language === "ar" ? { en: "", ar: name } : { en: name, ar: "" },
+        phone,
+      });
+      setSuppliers((current) => [created, ...current]);
+      setSupplierId(created.id);
+      setSupplierSearch(localizedName(created.name, language));
+      setSupplierDialogOpen(false);
+      setSupplierName("");
+      setSupplierPhone("");
+    } catch (cause) {
+      setError(getErrorKey(cause));
+    } finally {
+      setSupplierSaving(false);
+    }
   }
 
   async function createPurchase() {
@@ -338,8 +369,11 @@ export function PurchasesScreen({ onNavigate, onSignOut }: Props) {
                   options={suppliers.map((supplier) => ({ value: supplier.id, label: localizedName(supplier.name, language) }))}
                   onChange={setSupplierId}
                 />
+                <Button variant="secondary" onPress={() => setSupplierDialogOpen(true)}>
+                  {language === "ar" ? "إضافة مورد" : "Add Supplier"}
+                </Button>
                 <Input label={t("purchases.supplierInvoiceNumber")} value={invoiceNumber} onChangeText={setInvoiceNumber} textDirection="ltr" maxLength={64} required />
-                <Input label={t("purchases.invoiceDate")} value={invoiceDate} onChangeText={setInvoiceDate} textDirection="ltr" />
+                <DateInput label={t("purchases.invoiceDate")} value={invoiceDate} onChange={setInvoiceDate} required />
                 <Input label={t("purchases.searchProducts")} value={productSearch} onChangeText={setProductSearch} autoCapitalize="none" />
                 {products.map((product) => (
                   <View key={product.id} style={[styles.productRow, { borderBottomColor: colors.border }]}>
@@ -448,6 +482,28 @@ export function PurchasesScreen({ onNavigate, onSignOut }: Props) {
           </>
         )}
       </ScrollView>
+      <Dialog visible={supplierDialogOpen} title={language === "ar" ? "إضافة مورد" : "Add Supplier"} onClose={() => setSupplierDialogOpen(false)}>
+        <View style={{ padding: 16, gap: 12 }}>
+          <Input
+            label={language === "ar" ? "اسم المورد" : "Supplier name"}
+            value={supplierName}
+            onChangeText={setSupplierName}
+            textDirection={language === "ar" ? "rtl" : "ltr"}
+            required
+          />
+          <Input
+            label={language === "ar" ? "رقم الهاتف" : "Phone"}
+            value={supplierPhone}
+            onChangeText={setSupplierPhone}
+            textDirection="ltr"
+            keyboardType="phone-pad"
+            required
+          />
+          <Button loading={supplierSaving} onPress={() => void createSupplier()}>
+            {language === "ar" ? "حفظ المورد" : "Save Supplier"}
+          </Button>
+        </View>
+      </Dialog>
     </SafeAreaView>
   );
 }

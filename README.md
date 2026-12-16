@@ -2,8 +2,19 @@
 
 APEX POS is a business management platform organized as an npm-workspaces
 monorepo. The Web and Android clients use the same Express API and MongoDB
-database. The first module is Products & Inventory; authentication and initial
-administrator provisioning are included in the API foundation.
+database. Public self-service registration creates a separate business workspace
+and owner account.
+
+## Public registration
+
+APEX POS is publicly accessible. Open the Web app's sign-in page and select
+**Create business account**. Enter the business name, country, city, owner name,
+owner email, and a password of at least 12 characters.
+
+Registration automatically creates a new business tenant and assigns the
+registering user the Owner role. The owner is signed in automatically and
+redirected to the dashboard. New users do not need an administrator to create
+an account first.
 
 ## Architecture
 
@@ -15,6 +26,54 @@ apps/
 packages/
   shared/    TypeScript API contracts, validation, translations, and tokens
 ```
+
+## Independent staging environment
+
+`render.yaml` defines separate `apex-pos-staging` backend and
+`apex-pos-staging-web` static web services. The Blueprint does not contain any
+credentials or production database information.
+
+In MongoDB Atlas:
+
+1. Create a new cluster or a separate database/credential pair dedicated only
+   to staging.
+2. Create a database named `apex-pos-staging`.
+3. Create a staging database user with access only to that database.
+4. Allow only the Render staging service network range according to Atlas
+   network policy. Do not use the production Atlas network allowlist as proof
+   of isolation.
+
+In Render:
+
+1. Create or update the `apex-pos-staging` Blueprint.
+2. Set `MONGODB_URI` only to the staging database URI.
+3. Set `STAGING_DATABASE_NAME=apex-pos-staging`.
+4. Set `STAGING_MONGODB_HOST` to the staging Atlas hostname.
+5. Set a new staging-only `JWT_SECRET`.
+6. Set `CORS_ORIGIN` to the exact staging web origin.
+7. Set `BROWSER_USE_API_KEY` in the staging service secret environment only.
+8. Set `VITE_API_URL` on the staging web service to the staging backend origin.
+
+Create the staging administrator in the deployed environment using its secret
+environment variables:
+
+```powershell
+npm run build --workspace @apex-pos/api
+npm run setup:staging-admin
+```
+
+The setup command rejects mismatched database names or hostnames, including
+`taskora` and `production`, and does not change any existing administrator.
+
+After deployment, run read-only staging verification:
+
+```powershell
+npm run verify:staging
+```
+
+This requires `STAGING_API_URL`, `STAGING_ADMIN_EMAIL`, and
+`STAGING_ADMIN_PASSWORD` in the command environment. It does not modify
+business data or start a Browser Use run.
 
 ## Local setup
 
@@ -68,22 +127,15 @@ secrets are written to logs or returned by health endpoints.
    only when MongoDB and JWT configuration are ready; otherwise the endpoint
    returns `503` with non-sensitive status fields.
 
-### Initial administrator
+### First user
 
-After MongoDB and `JWT_SECRET` are configured and the API database is reachable,
-build the API once, then run this command from the repository root in an
-interactive terminal:
+No manual administrator setup is required for normal public use. Open the Web
+app, select **Create business account**, complete the registration form, and
+sign in automatically.
 
-```sh
-npm run build --workspace @apex-pos/api
-npm run setup:admin
-```
-
-The command prompts for the administrator email/name and reads the password
-without echoing it. It does not create default credentials, print submitted
-credentials, or create a second administrator on repeat runs. The bootstrap
-administrator cannot be disabled or demoted through user-management endpoints.
-Use the sign-in form in either client afterward.
+The interactive `setup:admin` command remains available only for bootstrap or
+controlled local deployments that need an initial system administrator. It is
+not required for public customer registration.
 
 Start the applications in separate terminals:
 

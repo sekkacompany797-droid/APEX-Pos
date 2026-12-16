@@ -117,19 +117,47 @@ inventoryRouter.post(
         ]);
         if (!product || !stock) throw new HttpError(404, "product_not_found");
         if (product.status === "archived") throw new HttpError(409, "product_archived");
+        if (stock.unit === "piece" && !Number.isInteger(input.quantity)) {
+          throw new HttpError(422, "fractional_piece_quantity");
+        }
+        if (input.idempotencyKey) {
+          const previous = await InventoryMovement.findOne({
+            actorId: request.principal!.id,
+            idempotencyKey: input.idempotencyKey,
+          }).session(session);
+          if (previous) {
+            responseBody = movementDto(previous);
+            return;
+          }
+        }
 
         const previousQuantity = stock.quantity;
+        const isInbound = [
+          "stock-in",
+          "new-purchase",
+          "customer-return",
+          "opening-balance",
+          "stock-correction-increase",
+        ].includes(input.type);
+        const isPhysicalDecrease = [
+          "stock-out",
+          "stock-correction-decrease",
+          "return-to-supplier",
+          "damaged-lost",
+        ].includes(input.type);
         const newQuantity =
-          input.type === "stock-in"
-            ? previousQuantity + input.quantity
-            : input.type === "stock-out"
-              ? previousQuantity - input.quantity
-              : input.quantity;
+          input.type === "adjustment"
+            ? input.quantity
+            : isInbound
+              ? previousQuantity + input.quantity
+              : isPhysicalDecrease
+                ? previousQuantity - input.quantity
+                : input.quantity;
 
         if (newQuantity < 0) throw new HttpError(409, "insufficient_stock");
 
         const delta =
-          input.type === "stock-out"
+          isPhysicalDecrease
             ? -input.quantity
             : input.type === "adjustment"
               ? newQuantity - previousQuantity
@@ -149,6 +177,7 @@ inventoryRouter.post(
           newQuantity,
           reason: input.reason,
           actorId: request.principal!.id,
+          ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
         });
         await movement.save({ session });
         responseBody = movementDto(movement);

@@ -13,7 +13,7 @@ import {
   type PurchaseResponse,
   type SupplierResponse,
 } from "@apex-pos/shared";
-import { Badge, Button, Card, EmptyState, Input, LoadingIndicator, Select, Toast } from "./components";
+import { Badge, Button, Card, DateInput, Dialog, EmptyState, Input, LoadingIndicator, Select, Toast } from "./components";
 import { inventoryApi } from "./inventory-api";
 import { languageController } from "./i18n";
 import "./purchases.css";
@@ -81,10 +81,13 @@ export function PurchasesPanel() {
   const [pages, setPages] = useState(0);
   const purchaseRequest = useRef<{ fingerprint: string; key: string } | null>(null);
   const paymentRequest = useRef<{ fingerprint: string; key: string } | null>(null);
+  const [supplierDialog, setSupplierDialog] = useState(false);
+  const [supplierSaving, setSupplierSaving] = useState(false);
+  const [supplierError, setSupplierError] = useState("");
 
   const loadPurchases = useCallback(async () => {
     setLoading(true);
-    setError(null);
+    setSupplierError("");
     try {
       const [config, result] = await Promise.all([
         inventoryApi.getPurchaseConfig(),
@@ -94,7 +97,7 @@ export function PurchasesPanel() {
       setPurchases(result.items);
       setPages(result.pages);
     } catch (cause) {
-      setError(errorKey(cause));
+      setSupplierError(cause instanceof Error ? cause.message : "Supplier could not be saved.");
     } finally {
       setLoading(false);
     }
@@ -150,6 +153,38 @@ export function PurchasesPanel() {
 
   function updateItem(productId: string, field: "quantity" | "unitCost", value: string) {
     setItems((current) => current.map((item) => item.product.id === productId ? { ...item, [field]: value } : item));
+  }
+
+  async function createSupplier(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (supplierSaving) return;
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("supplierName") ?? "").trim();
+    const phone = String(form.get("supplierPhone") ?? "").trim();
+    if (!name || phone.replace(/\D/g, "").length < 6) {
+      setSupplierError("Supplier name and a valid phone number are required.");
+      return;
+    }
+    setSupplierSaving(true);
+    setError(null);
+    try {
+      const activeName = name;
+      const created = await inventoryApi.createSupplier({
+        name: language === "ar"
+          ? { en: "", ar: activeName }
+          : { en: activeName, ar: "" },
+        phone,
+      });
+      setSuppliers((current) => [created, ...current]);
+      setSupplierId(created.id);
+      setSupplierSearch(name);
+      setSupplierDialog(false);
+      setNotice({ message: t("suppliers.saved"), tone: "success" });
+    } catch (cause) {
+      setError(errorKey(cause));
+    } finally {
+      setSupplierSaving(false);
+    }
   }
 
   async function submitPurchase(event: FormEvent<HTMLFormElement>) {
@@ -250,16 +285,44 @@ export function PurchasesPanel() {
         <Card className="purchases-form-card">
           <h2>{t("purchases.newInvoice")}</h2>
           <form onSubmit={(event) => void submitPurchase(event)} className="purchases-form">
-            <Input label={t("purchases.searchSuppliers")} value={supplierSearch} onChange={(event) => setSupplierSearch(event.target.value)} />
-            <Select
-              label={t("purchases.supplier")}
-              value={supplierId}
-              onChange={(event) => setSupplierId(event.target.value)}
-              options={suppliers.map((supplier) => ({ value: supplier.id, label: name(supplier.name, language) }))}
-              required
-            />
+            <div className="purchases-supplier-selector">
+              <Input
+                label={t("purchases.supplier")}
+                type="search"
+                value={supplierSearch}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setSupplierSearch(value);
+                  setSupplierId("");
+                }}
+                required
+                autoComplete="off"
+              />
+              {supplierSearch.trim() && !supplierId && (
+                <div className="purchases-supplier-results" role="listbox">
+                  {suppliers.map((supplier) => (
+                    <button
+                      key={supplier.id}
+                      type="button"
+                      role="option"
+                      aria-selected={false}
+                      onClick={() => {
+                        setSupplierId(supplier.id);
+                        setSupplierSearch(name(supplier.name, language));
+                      }}
+                    >
+                      {name(supplier.name, language)}
+                    </button>
+                  ))}
+                  {suppliers.length === 0 && <span>{t("suppliers.noSuppliers")}</span>}
+                </div>
+              )}
+              <Button type="button" variant="secondary" size="sm" onClick={() => setSupplierDialog(true)}>
+                Add Supplier
+              </Button>
+            </div>
             <Input label={t("purchases.supplierInvoiceNumber")} value={supplierInvoiceNumber} onChange={(event) => setSupplierInvoiceNumber(event.target.value)} required maxLength={64} />
-            <Input label={t("purchases.invoiceDate")} type="date" value={invoiceDate} onChange={(event) => setInvoiceDate(event.target.value)} required />
+            <DateInput label={t("purchases.invoiceDate")} value={invoiceDate} onChange={setInvoiceDate} required language={language === "ar" ? "ar" : "en"} />
             <Input label={t("purchases.searchProducts")} type="search" value={productSearch} onChange={(event) => setProductSearch(event.target.value)} />
             <div className="purchases-product-results">
               {products.map((product) => (
@@ -296,6 +359,20 @@ export function PurchasesPanel() {
           </form>
         </Card>
       )}
+
+      <Dialog open={supplierDialog} title="Add Supplier" onClose={() => setSupplierDialog(false)} className="inventory-dialog inventory-dialog--compact">
+        <form className="inventory-form" onSubmit={(event) => void createSupplier(event)}>
+          <div className="inventory-form-grid">
+            <Input name="supplierName" label={language === "ar" ? "اسم المورد" : "Supplier name"} required dir={language === "ar" ? "rtl" : "ltr"} />
+            <Input name="supplierPhone" label={language === "ar" ? "رقم الهاتف" : "Phone"} required dir="ltr" inputMode="tel" />
+          </div>
+          {supplierError && <p className="auth-error" role="alert">{supplierError}</p>}
+          <div className="inventory-form-actions">
+            <Button type="button" variant="secondary" onClick={() => setSupplierDialog(false)}>Cancel</Button>
+            <Button type="submit" loading={supplierSaving}>Save Supplier</Button>
+          </div>
+        </form>
+      </Dialog>
 
       {selected && !showForm && (
         <Card className="purchases-detail">

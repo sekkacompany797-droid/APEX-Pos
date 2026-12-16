@@ -1,6 +1,7 @@
 import { Schema, model, Types } from "mongoose";
 
 export interface ExpenseRecord {
+  businessId: Types.ObjectId | null;
   categoryId: Types.ObjectId;
   categorySnapshot: { name: { en: string; ar: string } };
   date: Date;
@@ -18,6 +19,7 @@ export interface ExpenseRecord {
 
 const localized = new Schema({ en: { type: String, required: true }, ar: { type: String, required: true } }, { _id: false });
 const expenseSchema = new Schema<ExpenseRecord>({
+  businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
   categoryId: { type: Schema.Types.ObjectId, ref: "ExpenseCategory", required: true },
   categorySnapshot: { name: { type: localized, required: true } },
   date: { type: Date, required: true },
@@ -36,12 +38,14 @@ expenseSchema.index({ date: -1, categoryId: 1 });
 export const Expense = model<ExpenseRecord>("Expense", expenseSchema);
 
 export interface ExpenseCategoryRecord {
+  businessId: Types.ObjectId | null;
   name: { en: string; ar: string };
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
 const expenseCategorySchema = new Schema<ExpenseCategoryRecord>({
+  businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
   name: { type: localized, required: true },
   active: { type: Boolean, required: true, default: true },
 }, { timestamps: true, versionKey: false });

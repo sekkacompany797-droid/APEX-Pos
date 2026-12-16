@@ -41,6 +41,20 @@ test("product contract rejects missing Arabic names and negative prices", () => 
   }).success, false);
 });
 
+test("piece product opening stock and low-stock threshold use whole units", () => {
+  assert.equal(productInputSchema.safeParse({
+    ...productInput,
+    unit: "piece",
+    initialStock: 2.5,
+  }).success, false);
+  assert.equal(productInputSchema.safeParse({
+    ...productInput,
+    unit: "piece",
+    initialStock: 25,
+    lowStockThreshold: 3,
+  }).success, true);
+});
+
 test("stock movements require a reason and a non-negative adjustment count", () => {
   assert.equal(productInputSchema.safeParse({
     ...productInput,

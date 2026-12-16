@@ -1,3 +1,4 @@
+import { tenantPlugin } from "./security/tenant-context.js";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -14,6 +15,7 @@ import { customersRouter } from "./routes/customers.js";
 import { suppliersRouter } from "./routes/suppliers.js";
 import { purchasesRouter } from "./routes/purchases.js";
 import { businessRouter } from "./routes/business.js";
+import { browserUseRouter } from "./routes/browser-use.js";
 
 export const app = express();
 if (env.TRUST_PROXY > 0) app.set("trust proxy", env.TRUST_PROXY);
@@ -40,4 +42,5 @@ app.use("/api/v1", customersRouter);
 app.use("/api/v1", suppliersRouter);
 app.use("/api/v1", purchasesRouter);
 app.use("/api/v1", businessRouter);
+app.use("/api/v1", browserUseRouter);
 app.use(errorHandler);

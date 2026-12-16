@@ -1,0 +1,99 @@
+.registration-page {
+  min-height: 100vh;
+  padding: 28px clamp(20px, 6vw, 92px);
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--apex-amber) 12%, transparent), transparent 30rem),
+    var(--apex-canvas);
+}
+
+.registration-topbar {
+  display: flex;
+  width: min(100%, 1400px);
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: auto;
+}
+
+.registration-card {
+  width: min(100%, 760px);
+  margin: clamp(36px, 8vh, 72px) auto;
+  padding: clamp(24px, 5vw, 42px);
+  border: 1px solid var(--apex-border);
+  border-block-start: 4px solid var(--apex-turquoise);
+  border-radius: 12px 24px 12px 12px;
+  background: var(--apex-surface);
+  box-shadow: var(--apex-shadow-md);
+}
+
+.registration-card h1 {
+  margin: 8px 0 24px;
+}
+
+.registration-form {
+  display: grid;
+  gap: 20px;
+}
+
+.registration-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.registration-summary {
+  display: grid;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--apex-border);
+  border-radius: var(--apex-radius-md);
+  background: var(--apex-surface-muted);
+}
+
+.registration-summary h2 {
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.registration-summary p {
+  margin: 0;
+}
+
+.registration-consent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.registration-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.registration-error {
+  margin: 0;
+  color: var(--apex-danger);
+}
+
+.registration-success {
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .registration-page {
+    padding: 16px;
+  }
+
+  .registration-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .registration-actions {
+    flex-direction: column-reverse;
+  }
+
+  .registration-actions button {
+    width: 100%;
+  }
+}

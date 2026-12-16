@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { getTextDirection, InventoryApiError } from "@apex-pos/shared";
+import { getTextDirection, InventoryApiError, type AuthUser } from "@apex-pos/shared";
 import { Button, Input, LoadingIndicator } from "./components";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
-import { authExpiredEvent, clearAccessToken, inventoryApi, readAccessToken, storeAccessToken } from "./inventory-api";
+import { authExpiredEvent, clearAccessToken, inventoryApi, readAccessToken, readRefreshToken, storeAccessToken, storeRefreshToken } from "./inventory-api";
 import { languageController } from "./i18n";
 import App from "./App";
+import BusinessRegistration from "./BusinessRegistration";
 import "./auth.css";
 
 type AuthError =
@@ -15,9 +16,11 @@ type AuthError =
   | "inventory.invalidForm"
   | "inventory.requestFailed";
 
-function getAuthError(error: unknown): AuthError {
+export function getAuthError(error: unknown): AuthError {
   if (error instanceof Error && error.name === "ZodError") return "inventory.invalidForm";
   if (!(error instanceof InventoryApiError)) return "auth.unavailable";
+  if (error.code === "network_error") return "auth.unavailable";
+  if (error.code === "invalid_credentials") return "auth.invalidCredentials";
   if (error.status === 401) return "auth.invalidCredentials";
   if (error.status === 429) return "auth.rateLimited";
   return error.status >= 500 ? "auth.unavailable" : "inventory.requestFailed";
@@ -31,9 +34,13 @@ export default function AuthGate() {
   const [submitting, setSubmitting] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
   const [error, setError] = useState<AuthError | null>(null);
+  const [registration, setRegistration] = useState(false);
+  const [authenticatedUser, setAuthenticatedUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
     let active = true;
+    let refreshTimer: number | undefined;
+    let refreshPromise: Promise<unknown> | null = null;
     const handleExpired = (event: Event) => {
       if (!active) return;
       setAuthenticated(false);
@@ -48,13 +55,35 @@ export default function AuthGate() {
         return;
       }
       try {
-        await inventoryApi.currentUser();
-        if (active) setAuthenticated(true);
-      } catch (sessionError) {
-        clearAccessToken(sessionError instanceof InventoryApiError && sessionError.status === 401);
-        if (!(sessionError instanceof InventoryApiError && sessionError.status === 401)) {
-          setError(getAuthError(sessionError));
+        const currentUser = await inventoryApi.currentUser();
+        if (active) {
+          setAuthenticatedUser(currentUser);
+          setAuthenticated(true);
+          let refreshToken = readRefreshToken();
+          if (refreshToken) {
+            refreshTimer = window.setInterval(() => {
+              const tokenToRefresh = refreshToken;
+              if (!tokenToRefresh) return;
+              if (refreshPromise) return;
+              refreshPromise = inventoryApi.refreshSession(tokenToRefresh)
+                .then((session) => {
+                  storeAccessToken(session.accessToken);
+                  storeRefreshToken(session.refreshToken);
+                  refreshToken = session.refreshToken;
+                })
+                .catch((error: unknown) => {
+                  if (error instanceof InventoryApiError && error.status === 401) clearAccessToken(true);
+                })
+                .finally(() => { refreshPromise = null; });
+            }, 7 * 60 * 60 * 1000);
+          }
         }
+      } catch (sessionError) {
+        if (sessionError instanceof InventoryApiError && sessionError.status === 401) {
+          clearAccessToken(true);
+          return;
+        }
+        setError(getAuthError(sessionError));
       } finally {
         if (active) setChecking(false);
       }
@@ -62,6 +91,7 @@ export default function AuthGate() {
 
     return () => {
       active = false;
+      if (refreshTimer !== undefined) window.clearInterval(refreshTimer);
       window.removeEventListener(authExpiredEvent, handleExpired);
     };
   }, []);
@@ -77,6 +107,8 @@ export default function AuthGate() {
         password: String(form.get("password") ?? ""),
       });
       storeAccessToken(session.accessToken);
+      if (session.refreshToken) storeRefreshToken(session.refreshToken);
+      setAuthenticatedUser(await inventoryApi.currentUser());
       setAuthenticated(true);
       setSessionExpired(false);
     } catch (loginError) {
@@ -93,7 +125,18 @@ export default function AuthGate() {
       </main>
     );
   }
-  if (authenticated) return <App onSignOut={clearAccessToken} />;
+  if (authenticated) return <App onSignOut={clearAccessToken} authUser={authenticatedUser} />;
+  if (registration) return (
+    <BusinessRegistration
+      onRegistered={() => {
+        void (async () => {
+          setAuthenticatedUser(await inventoryApi.currentUser());
+          setAuthenticated(true);
+        })();
+      }}
+      onCancel={() => setRegistration(false)}
+    />
+  );
 
   return (
     <main className="auth-page" dir={getTextDirection(language)}>
@@ -107,7 +150,10 @@ export default function AuthGate() {
           </span>
           <span className="brand-name"><strong>APEX</strong><span className="brand-product">POS</span></span>
         </a>
-        <LanguageSwitcher />
+        <div className="auth-actions">
+          <a className="auth-pricing-link" href="/pricing">Pricing Plans</a>
+          <LanguageSwitcher />
+        </div>
       </header>
       <section className="auth-card" aria-labelledby="auth-title">
         <p className="hero-kicker"><span className="kicker-spark" aria-hidden="true" />{t("app.category")}</p>
@@ -130,9 +176,16 @@ export default function AuthGate() {
             autoComplete="current-password"
             required
           />
-          {error && <p className="auth-error" role="alert">{t(error)}</p>}
+          {error && (
+            <p className="auth-error" role="alert" aria-live="polite">
+              {t(error)}
+            </p>
+          )}
           <Button type="submit" loading={submitting} className="auth-submit">
-            {t("auth.signIn")}
+            {submitting ? t("auth.signingIn") : t("auth.signIn")}
+          </Button>
+          <Button type="button" variant="secondary" className="auth-submit" onClick={() => setRegistration(true)}>
+            {t("auth.createAccount")}
           </Button>
         </form>
       </section>

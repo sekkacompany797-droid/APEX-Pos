@@ -1,6 +1,7 @@
-import { Schema, model } from "mongoose";
+import { Schema, Types, model } from "mongoose";
 
 export interface CategoryRecord {
+  businessId: Types.ObjectId | null;
   name: { en: string; ar: string };
   description: { en: string; ar: string };
   active: boolean;
@@ -10,6 +11,7 @@ export interface CategoryRecord {
 
 const localizedTextSchema = new Schema(
   {
+    businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
     en: { type: String, required: true, trim: true, maxlength: 160 },
     ar: { type: String, required: true, trim: true, maxlength: 160 },
   },

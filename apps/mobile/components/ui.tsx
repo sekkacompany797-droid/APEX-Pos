@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Modal,
@@ -197,6 +197,85 @@ export function Select({ error, label, onChange, options, placeholder, value }: 
                 <Text style={{ color: colors.text, fontFamily: getFontFamily(language) }}>{option.label}</Text>
               </Pressable>
             ))}
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+export interface MobileDateInputProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+}
+
+export function DateInput({ label, value, onChange, required }: MobileDateInputProps) {
+  const colors = useColors();
+  const language = useAppLanguage();
+  const [open, setOpen] = useState(false);
+  const isArabic = language === "ar";
+  const selected = value ? new Date(`${value}T12:00:00`) : new Date();
+  const [month, setMonth] = useState(new Date(selected.getFullYear(), selected.getMonth(), 1));
+  const locale = isArabic ? "ar-EG-u-nu-latn" : "en-US";
+  const monthLabel = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month);
+  const start = new Date(month.getFullYear(), month.getMonth(), 1);
+  const firstDay = isArabic ? (start.getDay() + 1) % 7 : start.getDay();
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const days = Array.from({ length: 42 }, (_, index) => {
+    const day = index - firstDay + 1;
+    return day >= 1 && day <= daysInMonth
+      ? new Date(month.getFullYear(), month.getMonth(), day)
+      : null;
+  });
+  const displayed = value
+    ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(selected)
+    : (isArabic ? "اختر التاريخ" : "Choose date");
+  const shiftMonth = (delta: number) =>
+    setMonth((current) => new Date(current.getFullYear(), current.getMonth() + delta, 1));
+
+  return (
+    <View style={styles.field}>
+      <Text style={[styles.label, { color: colors.text, fontFamily: getFontFamily(language, "medium") }]}>
+        {label}{required && <Text style={{ color: colors.danger }}> *</Text>}
+      </Text>
+      <Button variant="secondary" onPress={() => setOpen(true)}>{displayed}</Button>
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <View style={styles.modalScrim}>
+          <View style={[styles.dialog, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View style={[styles.dialogHeader, { borderBottomColor: colors.border }]}>
+              <Button variant="quiet" onPress={() => shiftMonth(-1)}>‹</Button>
+              <Text style={{ color: colors.text, fontFamily: getFontFamily(language, "semibold") }}>{monthLabel}</Text>
+              <Button variant="quiet" onPress={() => shiftMonth(1)}>›</Button>
+            </View>
+            <View style={{ flexDirection: "row", flexWrap: "nowrap", paddingHorizontal: 12, paddingTop: 8 }}>
+              {(isArabic ? ["س", "ح", "ن", "ث", "ر", "خ", "ج"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map((weekday) => (
+                <Text key={weekday} style={{ width: "14.28%", textAlign: "center", color: colors.textMuted, fontFamily: getFontFamily(language) }}>
+                  {weekday}
+                </Text>
+              ))}
+            </View>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", padding: 12 }}>
+              {days.map((day, index) => {
+                if (!day) return <View key={`empty-${index}`} style={{ width: "14.28%", height: 40 }} />;
+                const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+                const dayLabel = new Intl.NumberFormat(locale, { useGrouping: false }).format(day.getDate());
+                return (
+                  <Pressable
+                    key={iso}
+                    accessibilityRole="button"
+                    onPress={() => {
+                      onChange(iso);
+                      setOpen(false);
+                    }}
+                    style={{ width: "14.28%", height: 40, alignItems: "center", justifyContent: "center", backgroundColor: iso === value ? colors.brand : "transparent", borderRadius: 8 }}
+                  >
+                    <Text style={{ color: iso === value ? colors.onBrand : colors.text, fontFamily: getFontFamily(language) }}>{dayLabel}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
         </View>
       </Modal>
@@ -431,6 +510,12 @@ export function Toast({
   const colors = useColors();
   const language = useAppLanguage();
   const toneColor = tone === "success" ? colors.positive : tone === "error" ? colors.danger : colors.focus;
+
+  useEffect(() => {
+    if (!onDismiss) return;
+    const timer = setTimeout(onDismiss, tone === "error" ? 6000 : 3500);
+    return () => clearTimeout(timer);
+  }, [message, tone, onDismiss]);
 
   return (
     <View

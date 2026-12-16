@@ -1,6 +1,7 @@
-import { Schema, model } from "mongoose";
+import { Schema, Types, model } from "mongoose";
 
 export interface SupplierRecord {
+  businessId: Types.ObjectId | null;
   name: { en: string; ar: string };
   companyName?: { en: string; ar: string } | undefined;
   contactName?: string | undefined;
@@ -26,6 +27,7 @@ const localizedNameSchema = new Schema(
 
 const supplierSchema = new Schema<SupplierRecord>(
   {
+    businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
     name: { type: localizedNameSchema, required: true },
     companyName: { type: localizedNameSchema },
     contactName: { type: String, trim: true, maxlength: 120 },
@@ -42,11 +44,11 @@ const supplierSchema = new Schema<SupplierRecord>(
 );
 
 supplierSchema.index(
-  { normalizedPhone: 1 },
+  { businessId: 1, normalizedPhone: 1 },
   { unique: true, partialFilterExpression: { normalizedPhone: { $type: "string" } } },
 );
 supplierSchema.index(
-  { normalizedEmail: 1 },
+  { businessId: 1, normalizedEmail: 1 },
   { unique: true, partialFilterExpression: { normalizedEmail: { $type: "string" } } },
 );
 supplierSchema.index({ status: 1, "name.en": 1 });

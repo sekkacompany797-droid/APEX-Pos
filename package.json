@@ -7,15 +7,18 @@
     "apps/*"
   ],
   "scripts": {
+    "postinstall": "npm run build --workspace @apex-pos/shared",
     "dev:web": "npm run dev --workspace @apex-pos/web",
     "dev:mobile": "npm run dev --workspace @apex-pos/mobile",
     "dev:api": "npm run dev --workspace @apex-pos/api",
     "setup:admin": "npm run setup:admin --workspace @apex-pos/api",
+    "setup:staging-admin": "npm run setup:staging-admin --workspace @apex-pos/api",
+    "verify:staging": "npm run verify:staging --workspace @apex-pos/api",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "typescript": "~6.0.3"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

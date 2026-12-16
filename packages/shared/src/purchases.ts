@@ -148,6 +148,29 @@ export type PurchaseProductQuery = z.input<typeof purchaseProductQuerySchema>;
 export type PurchaseSupplierQuery = z.input<typeof purchaseSupplierQuerySchema>;
 export type SupplierPaymentInput = z.infer<typeof supplierPaymentInputSchema>;
 
+export function calculateWeightedCostCents(
+  oldCostCents: number,
+  previousQuantity: number,
+  receivedUnitCostCents: number,
+  receivedQuantity: number,
+) {
+  if (
+    !Number.isInteger(oldCostCents) || oldCostCents < 0 ||
+    !Number.isFinite(previousQuantity) || previousQuantity < 0 ||
+    !Number.isInteger(receivedUnitCostCents) || receivedUnitCostCents < 0 ||
+    !Number.isFinite(receivedQuantity) || receivedQuantity <= 0
+  ) {
+    throw new RangeError("Weighted cost contains invalid values");
+  }
+  const newQuantity = previousQuantity + receivedQuantity;
+  if (!Number.isFinite(newQuantity) || newQuantity <= 0) {
+    throw new RangeError("Weighted cost quantity is invalid");
+  }
+  return previousQuantity === 0
+    ? receivedUnitCostCents
+    : Math.round((oldCostCents * previousQuantity + receivedUnitCostCents * receivedQuantity) / newQuantity);
+}
+
 export function calculatePurchaseTotals(
   items: readonly { unitCost: number; quantity: number }[],
   discountAmount: number,

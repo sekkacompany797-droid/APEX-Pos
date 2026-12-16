@@ -2,6 +2,7 @@ import { Router } from "express";
 import { createHash } from "node:crypto";
 import mongoose, { Types, type HydratedDocument } from "mongoose";
 import {
+  calculateWeightedCostCents,
   calculatePurchaseTotals,
   fromMinorUnits,
   purchaseInputSchema,
@@ -120,11 +121,15 @@ async function responseForIdempotentPurchase(purchase: HydratedDocument<Purchase
   return purchaseResponse(purchase);
 }
 
-async function prepareSequence(period: string) {
+async function prepareSequence(period: string, businessId: string | null) {
   try {
-    await PurchaseSequence.updateOne({ period }, { $setOnInsert: { value: 0 } }, { upsert: true });
+    await PurchaseSequence.updateOne(
+      { period, businessId },
+      { $setOnInsert: { value: 0, businessId } },
+      { upsert: true },
+    );
   } catch (error) {
-    if (!isDuplicateKey(error) || !(await PurchaseSequence.exists({ period }))) throw error;
+    if (!isDuplicateKey(error) || !(await PurchaseSequence.exists({ period, businessId }))) throw error;
   }
 }
 
@@ -306,7 +311,8 @@ purchasesRouter.post(
 
     const receivedAt = new Date();
     const period = String(receivedAt.getUTCFullYear());
-    await prepareSequence(period);
+    const businessId = request.principal?.businessId ?? null;
+    await prepareSequence(period, businessId);
     const session = await mongoose.startSession();
     let responseBody: PurchaseResponse | undefined;
     try {
@@ -373,7 +379,7 @@ purchasesRouter.post(
         }
 
         const sequence = await PurchaseSequence.findOneAndUpdate(
-          { period },
+          { period, businessId },
           { $inc: { value: 1 } },
           { new: true, session },
         );
@@ -415,11 +421,12 @@ purchasesRouter.post(
           if (updateResult.matchedCount !== 1) throw new HttpError(409, "inventory_changed");
 
           const oldCostCents = toMinorUnits(Number(item.product.cost.toString()));
-          const weightedCostCents = previousQuantity === 0
-            ? item.unitCostCents
-            : Math.round(
-                (oldCostCents * previousQuantity + item.unitCostCents * item.quantity) / newQuantity,
-              );
+          const weightedCostCents = calculateWeightedCostCents(
+            oldCostCents,
+            previousQuantity,
+            item.unitCostCents,
+            item.quantity,
+          );
           item.product.purchasePrice = Types.Decimal128.fromString(
             fromMinorUnits(item.unitCostCents).toFixed(2),
           );
@@ -428,7 +435,7 @@ purchasesRouter.post(
 
           await new InventoryMovement({
             productId: item.productId,
-            type: "stock-in",
+            type: "new-purchase",
             quantity: item.quantity,
             previousQuantity,
             newQuantity,

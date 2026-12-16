@@ -130,6 +130,13 @@ catalogRouter.post(
   requirePermission("inventory:write"),
   async (request, response) => {
     const input = categoryInputSchema.parse(request.body);
+    const duplicate = await Category.findOne({
+      $or: [
+        { "name.en": { $regex: `^${escapeRegex(input.name.en.trim())}$`, $options: "i" } },
+        { "name.ar": { $regex: `^${escapeRegex(input.name.ar.trim())}$`, $options: "i" } },
+      ],
+    });
+    if (duplicate) throw new HttpError(409, "duplicate_category");
     const category = await new Category({
       ...input,
       description: input.description ?? { en: "", ar: "" },
@@ -144,6 +151,16 @@ catalogRouter.patch(
   async (request, response) => {
     const input = categoryUpdateSchema.parse(request.body);
     if (Object.keys(input).length === 0) throw new HttpError(400, "empty_update");
+    if (input.name) {
+      const duplicate = await Category.findOne({
+        _id: { $ne: new Types.ObjectId(request.params.id) },
+        $or: [
+          { "name.en": { $regex: `^${escapeRegex(input.name.en.trim())}$`, $options: "i" } },
+          { "name.ar": { $regex: `^${escapeRegex(input.name.ar.trim())}$`, $options: "i" } },
+        ],
+      });
+      if (duplicate) throw new HttpError(409, "duplicate_category");
+    }
     const category = await Category.findByIdAndUpdate(
       request.params.id,
       { $set: input },
@@ -224,6 +241,13 @@ catalogRouter.post(
         if (categoryId && !(await Category.exists({ _id: categoryId, active: true }).session(session))) {
           throw new HttpError(400, "active_category_required");
         }
+        const duplicate = await Product.findOne({
+          $or: [
+            { sku: input.sku.toUpperCase() },
+            ...(input.barcode ? [{ barcode: input.barcode }] : []),
+          ],
+        }).session(session);
+        if (duplicate) throw new HttpError(409, "duplicate_sku_or_barcode");
         const product = new Product({
           sku: input.sku.toUpperCase(),
           ...(input.barcode ? { barcode: input.barcode } : {}),
@@ -249,7 +273,7 @@ catalogRouter.post(
           if (!reason) throw new HttpError(400, "opening_stock_reason_required");
           await new InventoryMovement({
             productId: product._id,
-            type: "stock-in",
+            type: "opening-balance",
             quantity: input.initialStock,
             previousQuantity: 0,
             newQuantity: input.initialStock,

@@ -1,6 +1,7 @@
 import { Schema, Types, model } from "mongoose";
 
 export interface ProductRecord {
+  businessId: Types.ObjectId | null;
   sku: string;
   barcode?: string;
   name: { en: string; ar: string };
@@ -33,6 +34,7 @@ const localizedDescriptionSchema = new Schema(
 
 const productSchema = new Schema(
   {
+    businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
     sku: { type: String, required: true, trim: true, uppercase: true, maxlength: 64 },
     barcode: { type: String, trim: true, maxlength: 128 },
     name: { type: localizedTextSchema, required: true },
@@ -47,8 +49,8 @@ const productSchema = new Schema(
   { timestamps: true, versionKey: false },
 );
 
-productSchema.index({ sku: 1 }, { unique: true });
-productSchema.index({ barcode: 1 }, { unique: true, sparse: true });
+productSchema.index({ businessId: 1, sku: 1 }, { unique: true });
+productSchema.index({ businessId: 1, barcode: 1 }, { unique: true, sparse: true });
 productSchema.index({ "name.en": 1 });
 productSchema.index({ "name.ar": 1 });
 productSchema.index({ createdAt: -1 });

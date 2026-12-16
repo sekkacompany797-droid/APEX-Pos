@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import {
   calculatePurchaseTotals,
+  calculateWeightedCostCents,
   purchaseInputSchema,
   supplierPaymentInputSchema,
 } from "@apex-pos/shared";
@@ -18,13 +20,25 @@ function uniqueIndex(schema, fields) {
 test("purchase records enforce unique supplier invoices and per-actor idempotency", () => {
   assert.ok(uniqueIndex(Purchase, { supplierId: 1, supplierInvoiceNumber: 1 }));
   assert.ok(uniqueIndex(Purchase, { actorId: 1, idempotencyKey: 1 }));
-  assert.ok(uniqueIndex(PurchaseSequence, { period: 1 }));
+  assert.ok(uniqueIndex(Purchase, { businessId: 1, purchaseNumber: 1 }));
+  assert.ok(uniqueIndex(PurchaseSequence, { businessId: 1, period: 1 }));
+});
+
+test("completed purchases record new-purchase movement type", async () => {
+  const source = await readFile(new URL("../src/routes/purchases.ts", import.meta.url), "utf8");
+  assert.match(source, /type:\s*"new-purchase"/);
+  assert.doesNotMatch(source, /type:\s*"stock-in"/);
 });
 
 test("supplier payments and inventory movements retain purchase references", () => {
   assert.equal(SupplierLedgerEntry.schema.path("purchaseId").options.ref, "Purchase");
   assert.ok(uniqueIndex(SupplierLedgerEntry, { actorId: 1, idempotencyKey: 1 }));
   assert.equal(InventoryMovement.schema.path("purchaseId").options.ref, "Purchase");
+});
+
+test("weighted cost calculation preserves existing cost and received quantity", () => {
+  assert.equal(calculateWeightedCostCents(6000, 10, 8000, 5), 6667);
+  assert.equal(calculateWeightedCostCents(6000, 0, 8000, 5), 8000);
 });
 
 test("purchase totals use integer minor units and reject excessive discounts", () => {

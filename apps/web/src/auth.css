@@ -15,6 +15,23 @@
   margin-inline: auto;
 }
 
+.auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-pricing-link {
+  color: var(--apex-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-pricing-link:hover {
+  color: var(--apex-brand);
+}
+
 .auth-card {
   align-self: center;
   width: min(100%, 480px);

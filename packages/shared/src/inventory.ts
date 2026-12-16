@@ -36,8 +36,8 @@ const productBaseSchema = z.object({
   salePrice: moneySchema,
   cost: moneySchema,
   unit: z.string().trim().min(1).max(32),
-  lowStockThreshold: z.number().finite().min(0).max(1_000_000_000),
-  initialStock: z.number().finite().min(0).max(1_000_000_000).default(0),
+  lowStockThreshold: z.number().finite().int().min(0).max(1_000_000_000),
+  initialStock: z.number().finite().int().min(0).max(1_000_000_000).default(0),
   initialStockReason: z.string().trim().max(500).optional(),
   status: z.enum(["active", "inactive"]).default("active"),
 });
@@ -58,19 +58,28 @@ export const productUpdateSchema = productBaseSchema
 
 export const inventoryMovementInputSchema = z.discriminatedUnion("type", [
   z.object({
+    type: z.enum(["new-purchase", "customer-return", "opening-balance", "stock-correction-increase", "stock-correction-decrease", "return-to-supplier", "damaged-lost"]),
+    quantity: z.number().finite().positive().max(1_000_000_000),
+    reason: z.string().trim().min(2).max(500),
+    idempotencyKey: z.string().trim().min(8).max(128).optional(),
+  }),
+  z.object({
     type: z.literal("stock-in"),
     quantity: z.number().finite().positive().max(1_000_000_000),
     reason: z.string().trim().min(2).max(500),
+    idempotencyKey: z.string().trim().min(8).max(128).optional(),
   }),
   z.object({
     type: z.literal("stock-out"),
     quantity: z.number().finite().positive().max(1_000_000_000),
     reason: z.string().trim().min(2).max(500),
+    idempotencyKey: z.string().trim().min(8).max(128).optional(),
   }),
   z.object({
     type: z.literal("adjustment"),
     quantity: z.number().finite().min(0).max(1_000_000_000),
     reason: z.string().trim().min(2).max(500),
+    idempotencyKey: z.string().trim().min(8).max(128).optional(),
   }),
 ]);
 
@@ -135,7 +144,7 @@ export const productResponseSchema = z.object({
 export const inventoryMovementResponseSchema = z.object({
   id: idSchema,
   productId: idSchema,
-  type: z.enum(["stock-in", "stock-out", "adjustment", "sale"]),
+  type: z.enum(["stock-in", "stock-out", "adjustment", "sale", "sale-return", "purchase-return", "new-purchase", "customer-return", "opening-balance", "stock-correction-increase", "stock-correction-decrease", "return-to-supplier", "damaged-lost"]),
   quantity: z.number().finite(),
   previousQuantity: z.number().finite().min(0),
   newQuantity: z.number().finite().min(0),

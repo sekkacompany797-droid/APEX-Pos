@@ -11,6 +11,7 @@ export interface PurchaseItemRecord {
 }
 
 export interface PurchaseRecord {
+  businessId: Types.ObjectId | null;
   supplierId: Types.ObjectId;
   supplierSnapshot: {
     name: { en: string; ar: string };
@@ -57,6 +58,7 @@ const purchaseItemSchema = new Schema<PurchaseItemRecord>(
 
 const purchaseSchema = new Schema<PurchaseRecord>(
   {
+    businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
     supplierId: { type: Schema.Types.ObjectId, ref: "Supplier", required: true, index: true },
     supplierSnapshot: {
       name: { type: localizedNameSchema, required: true },
@@ -84,24 +86,27 @@ const purchaseSchema = new Schema<PurchaseRecord>(
 purchaseSchema.index({ actorId: 1, idempotencyKey: 1 }, { unique: true });
 purchaseSchema.index({ supplierId: 1, supplierInvoiceNumber: 1 }, { unique: true });
 purchaseSchema.index({ supplierId: 1, invoiceDate: -1, _id: -1 });
-purchaseSchema.index({ purchaseNumber: 1 }, { unique: true });
+purchaseSchema.index({ businessId: 1, purchaseNumber: 1 }, { unique: true });
 purchaseSchema.index({ "supplierSnapshot.name.en": 1 });
 purchaseSchema.index({ "supplierSnapshot.name.ar": 1 });
 
 export const Purchase = model<PurchaseRecord>("Purchase", purchaseSchema);
 
-const purchaseSequenceSchema = new Schema(
+export interface PurchaseSequenceRecord {
+  businessId: Types.ObjectId | null;
+  period: string;
+  value: number;
+}
+
+const purchaseSequenceSchema = new Schema<PurchaseSequenceRecord>(
   {
-    period: { type: String, required: true, unique: true, trim: true, maxlength: 32 },
+    businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
+    period: { type: String, required: true, trim: true, maxlength: 32 },
     value: { type: Number, required: true, min: 0, default: 0 },
   },
   { versionKey: false },
 );
-
-export interface PurchaseSequenceRecord {
-  period: string;
-  value: number;
-}
+purchaseSequenceSchema.index({ businessId: 1, period: 1 }, { unique: true });
 
 export const PurchaseSequence = model<PurchaseSequenceRecord>(
   "PurchaseSequence",

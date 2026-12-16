@@ -134,6 +134,47 @@
   padding-block: 10px;
 }
 
+.purchases-supplier-selector {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.purchases-supplier-results {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: 72px;
+  inset-inline: 0 auto;
+  width: min(420px, calc(100% - 120px));
+  max-height: 220px;
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--apex-border);
+  border-radius: 12px;
+  background: var(--apex-surface);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+}
+
+.purchases-supplier-results button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--apex-text);
+  text-align: start;
+  cursor: pointer;
+  padding-inline: 10px;
+}
+
+.purchases-supplier-results button:hover {
+  background: var(--apex-brand-subtle);
+  color: var(--apex-brand);
+}
+
 @media (max-width: 760px) {
   .purchases-toolbar,
   .purchases-cart article,

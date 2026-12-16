@@ -49,7 +49,7 @@ export function getTextDirection(language: AppLanguage): TextDirection {
 }
 
 export function getIntlLocale(language: AppLanguage): string {
-  return language === "ar" ? "ar-EG-u-ca-gregory-nu-arab" : "en-US";
+  return language === "ar" ? "ar-EG-u-ca-gregory-nu-latn" : "en-US";
 }
 
 export function createLanguageController(

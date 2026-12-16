@@ -52,6 +52,8 @@ export interface TranslationShape {
     email: string;
     password: string;
     signIn: string;
+    createAccount: string;
+    backToSignIn: string;
     signingIn: string;
     invalidCredentials: string;
     rateLimited: string;
@@ -59,6 +61,10 @@ export interface TranslationShape {
     sessionExpired: string;
     signOut: string;
     loadingSession: string;
+  };
+  users: {
+    title: string;
+    subtitle: string;
   };
   inventory: {
     title: string;
@@ -438,6 +444,8 @@ const en = {
     email: "Email address",
     password: "Password",
     signIn: "Sign in",
+    createAccount: "Create business account",
+    backToSignIn: "Back to sign in",
     signingIn: "Signing in…",
     invalidCredentials: "The email or password is incorrect.",
     rateLimited: "Too many sign-in attempts. Wait a few minutes and try again.",
@@ -445,6 +453,10 @@ const en = {
     sessionExpired: "Your session expired. Sign in again to continue.",
     signOut: "Sign out",
     loadingSession: "Checking your session…",
+  },
+  users: {
+    title: "Users & Permissions",
+    subtitle: "Manage employees and account access.",
   },
   inventory: {
     title: "Products & inventory",
@@ -534,7 +546,7 @@ const en = {
   sales: {
     title: "Sales & checkout",
     checkout: "Checkout",
-    invoices: "Invoices",
+    invoices: "Sales Invoices",
     invoiceHistory: "Invoice history",
     searchProducts: "Search name, SKU or barcode",
     scanHint: "Scan a barcode or search by product name or code.",

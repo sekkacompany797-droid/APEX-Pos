@@ -8,12 +8,15 @@
     "build": "tsc -b",
     "start": "node dist/index.js",
     "setup:admin": "node dist/scripts/setup-admin.js",
+    "setup:staging-admin": "node dist/scripts/setup-staging-admin.js",
+    "verify:staging": "node dist/scripts/verify-staging.js",
     "typecheck": "tsc -b --pretty false",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@apex-pos/shared": "*",
     "bcrypt": "^6.0.0",
+    "browser-use-sdk": "^3.15.0",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.3.0",

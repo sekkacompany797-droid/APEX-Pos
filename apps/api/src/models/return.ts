@@ -9,6 +9,7 @@ interface ReturnItemRecord {
   lineAmountCents: number;
 }
 export interface SalesReturnRecord {
+  businessId: Types.ObjectId | null;
   saleId: Types.ObjectId;
   invoiceNumber: string;
   items: ReturnItemRecord[];
@@ -22,6 +23,7 @@ export interface SalesReturnRecord {
   createdAt: Date;
 }
 export interface PurchaseReturnRecord {
+  businessId: Types.ObjectId | null;
   purchaseId: Types.ObjectId;
   purchaseNumber: string;
   supplierId: Types.ObjectId;
@@ -43,6 +45,7 @@ const itemSchema = new Schema<ReturnItemRecord>({
   lineAmountCents: { type: Number, required: true, min: 0 },
 }, { _id: false });
 const salesSchema = new Schema<SalesReturnRecord>({
+  businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
   saleId: { type: Schema.Types.ObjectId, ref: "Sale", required: true },
   invoiceNumber: { type: String, required: true },
   items: { type: [itemSchema], required: true },
@@ -58,6 +61,7 @@ salesSchema.index({ actorId: 1, idempotencyKey: 1 }, { unique: true });
 salesSchema.index({ saleId: 1, createdAt: -1 });
 
 const purchaseSchema = new Schema<PurchaseReturnRecord>({
+  businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
   purchaseId: { type: Schema.Types.ObjectId, ref: "Purchase", required: true },
   purchaseNumber: { type: String, required: true },
   supplierId: { type: Schema.Types.ObjectId, ref: "Supplier", required: true },

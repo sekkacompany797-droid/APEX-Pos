@@ -1,6 +1,7 @@
-import { Schema, model } from "mongoose";
+import { Schema, Types, model } from "mongoose";
 
 export interface CustomerRecord {
+  businessId: Types.ObjectId | null;
   name: { en: string; ar: string };
   type: "individual" | "business";
   phone?: string | undefined;
@@ -24,6 +25,7 @@ const localizedNameSchema = new Schema(
 
 const customerSchema = new Schema<CustomerRecord>(
   {
+    businessId: { type: Schema.Types.ObjectId, ref: "Business", default: null, index: true },
     name: { type: localizedNameSchema, required: true },
     type: { type: String, enum: ["individual", "business"], required: true, default: "individual" },
     phone: { type: String, trim: true, maxlength: 40 },
@@ -38,11 +40,11 @@ const customerSchema = new Schema<CustomerRecord>(
 );
 
 customerSchema.index(
-  { normalizedPhone: 1 },
+  { businessId: 1, normalizedPhone: 1 },
   { unique: true, partialFilterExpression: { normalizedPhone: { $type: "string" } } },
 );
 customerSchema.index(
-  { normalizedEmail: 1 },
+  { businessId: 1, normalizedEmail: 1 },
   { unique: true, partialFilterExpression: { normalizedEmail: { $type: "string" } } },
 );
 customerSchema.index({ status: 1, "name.en": 1 });

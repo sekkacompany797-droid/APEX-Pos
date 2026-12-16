@@ -211,8 +211,8 @@ salesRouter.post(
     let checkoutStage = "invoice_sequence_prepare";
     try {
       await InvoiceSequence.updateOne(
-        { period },
-        { $setOnInsert: { value: 0 } },
+        { period, businessId: request.principal?.businessId ?? null },
+        { $setOnInsert: { value: 0, businessId: request.principal?.businessId ?? null } },
         { upsert: true },
       );
     } catch (error) {
@@ -243,6 +243,15 @@ salesRouter.post(
           if (product.status !== "active") throw new HttpError(409, "product_unavailable");
           const stock = stockByProductId.get(productId);
           if (!stock) throw new HttpError(500, "inventory_record_missing");
+          if (stock.unit === "piece" && !Number.isInteger(quantity)) {
+            throw new HttpError(422, "fractional_piece_quantity");
+          }
+          if (stock.quantity < quantity) {
+            throw new HttpError(409, "insufficient_stock", {
+              productId,
+              available: stock.quantity,
+            });
+          }
 
           const unitPriceCents = toMinorUnits(Number(product.salePrice.toString()));
           const lineTotalCents = Math.round(unitPriceCents * quantity);
@@ -296,7 +305,7 @@ salesRouter.post(
 
         checkoutStage = "allocate_invoice_number";
         const sequence = await InvoiceSequence.findOneAndUpdate(
-          { period },
+          { period, businessId: request.principal?.businessId ?? null },
           { $inc: { value: 1 } },
           { new: true, session },
         );

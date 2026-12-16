@@ -14,10 +14,31 @@ const phoneSchema = z
     (value) => value === "" || [...value].filter((character) => /[0-9٠-٩۰-۹]/.test(character)).length >= 6,
   )
   .optional();
+const requiredPhoneSchema = z
+  .string()
+  .trim()
+  .min(6)
+  .max(40)
+  .regex(/^[+\d٠-٩۰-۹\s().-]+$/)
+  .refine(
+    (value) => [...value].filter((character) => /[0-9٠-٩۰-۹]/.test(character)).length >= 6,
+  );
 const emailSchema = z
   .union([z.string().trim().max(254).email(), z.literal("")])
   .optional();
 const text = (max: number) => z.string().trim().max(max).optional();
+const supplierNameSchema = z.object({
+  en: z.string().trim().max(160).optional().default(""),
+  ar: z.string().trim().max(160).optional().default(""),
+}).superRefine((name, context) => {
+  if (!name.en && !name.ar) {
+    context.addIssue({
+      code: "custom",
+      path: ["en"],
+      message: "Supplier name is required in at least one language",
+    });
+  }
+});
 
 export const customerInputSchema = z.object({
   name: localizedNameSchema,
@@ -30,18 +51,28 @@ export const customerInputSchema = z.object({
 
 export const customerUpdateSchema = customerInputSchema.partial();
 
-export const supplierInputSchema = z.object({
-  name: localizedNameSchema,
+const supplierInputBaseSchema = z.object({
+  name: supplierNameSchema,
   companyName: localizedNameSchema.nullable().optional(),
   contactName: text(120),
-  phone: phoneSchema,
+  phone: requiredPhoneSchema,
   email: emailSchema,
   address: text(500),
   companyRegistrationNumber: text(80),
   notes: text(2000),
 });
 
-export const supplierUpdateSchema = supplierInputSchema.partial();
+export const supplierInputSchema = supplierInputBaseSchema.superRefine((input, context) => {
+  if (!input.name.en && !input.name.ar) {
+    context.addIssue({
+      code: "custom",
+      path: ["name"],
+      message: "Supplier name is required in at least one language",
+    });
+  }
+});
+
+export const supplierUpdateSchema = supplierInputBaseSchema.partial();
 
 const statusSchema = z.enum(["active", "archived"]);
 
